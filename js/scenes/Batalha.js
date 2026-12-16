@@ -50,13 +50,13 @@ class BatalhaScene extends Phaser.Scene {
     this.construirCenario();
     this._montarSprite("inimigo", this.inimigoAtual);
     this._montarSprite("jogador", this.equipa[this.ativoIdx]);
-    this.painelInimigo = this._criarPainel(16, 16, false);
-    this.painelJogador = this._criarPainel(280, 128, true);
+    this.painelInimigo = this._criarPainel(8, 8, false);
+    this.painelJogador = this._criarPainel(296, 148, true);
     this._pintarPainel(this.painelInimigo, this.inimigoAtual);
     this._pintarPainel(this.painelJogador, this.equipa[this.ativoIdx]);
 
     // Caixa de mensagens (input gerido centralmente abaixo)
-    this.caixa = new AUR.CaixaDialogo(this, { captura: false });
+    this.caixa = new AUR.CaixaDialogo(this, { captura: false, batalha: true });
     this.menuAtual = null;
     this.menuTextos = [];
 
@@ -68,14 +68,19 @@ class BatalhaScene extends Phaser.Scene {
   // Cenario e combatentes
   // -------------------------------------------------------------------
   construirCenario() {
-    // ceu + chao (paleta simples coerente com o mundo)
-    this.add.rectangle(240, 90, 480, 180, 0x8fd3e8);
-    this.add.rectangle(240, 220, 480, 100, 0x79b84f);
-    // Sol com glow aditivo
-    this.add.image(430, 40, "brilho").setBlendMode(Phaser.BlendModes.ADD).setScale(1.6).setAlpha(0.5);
-    // Plataformas sob os monstros
-    this.add.image(352, 118, "plataforma").setScale(1.4);
-    this.add.image(128, 206, "plataforma").setScale(1.6);
+    // Fundo de batalha pixel-art conforme a zona (estrada => caminho)
+    const bg = this.dadosBatalha.zona === "estrada" ? "battle_caminho" : "battle_campo";
+    this.add.image(240, 135, bg);
+    // Sombras elípticas sob os monstros (estilo Gen 4)
+    this.add.image(330, 148, "plataforma").setScale(1.1).setDepth(2);
+    this.add.image(105, 206, "plataforma").setScale(1.4).setDepth(2);
+    // Cabecalho de treinador (canto superior direito, barra vermelha)
+    if (this.treinador) {
+      this.add.rectangle(386, 22, 172, 28, 0x101018, 0.92).setDepth(30);
+      this.add.rectangle(307, 22, 5, 20, 0xc83028).setDepth(31);
+      this.add.text(318, 18, this.treinador.nome.toUpperCase(),
+        { fontFamily: '"PressStart2P", monospace', fontSize: "8px", color: "#f8f8f8" }).setDepth(31);
+    }
   }
 
   // (Re)cria o sprite de um combatente com animacao de flutuacao suave.
@@ -87,9 +92,10 @@ class BatalhaScene extends Phaser.Scene {
       anterior.destroy();
     }
     const sufixo = lado === "jogador" ? "_back" : "_front";
-    const y = lado === "jogador" ? 176 : 88;
-    const sp = this.add.sprite(lado === "jogador" ? 128 : 352, y, monstro.id + sufixo);
-    sp.setScale(2).setDepth(5);
+    // Estilo Gen 4: inimigo menor em cima à direita; o nosso maior em baixo à esquerda
+    const y = lado === "jogador" ? 166 : 110;
+    const sp = this.add.sprite(lado === "jogador" ? 105 : 330, y, monstro.id + sufixo);
+    sp.setScale(lado === "jogador" ? 2.5 : 2.25).setDepth(5);
     this.tweens.add({
       targets: sp, y: y - 4, duration: lado === "jogador" ? 1400 : 1200,
       yoyo: true, repeat: -1, ease: "Sine.inOut"
@@ -97,22 +103,42 @@ class BatalhaScene extends Phaser.Scene {
     if (lado === "jogador") this.spriteJogador = sp; else this.spriteInimigo = sp;
   }
 
-  // Painel de informacao (nome, nivel, barra de PS, numeros opcionais)
+  // Painel de estado estilo Gen 4: caixa creme com rebordo escuro, etiqueta
+  // "HP" vermelha, barra verde/amarela/vermelha e cauda triangular.
+  // Painel do jogador (comNumeros): números ao lado da barra + barra de EXP azul.
   _criarPainel(x, y, comNumeros) {
     const estilo = { fontFamily: '"PressStart2P", monospace', fontSize: "8px" };
-    const g = this.add.rectangle(x + 90, y + 28, 180, 56, 0x101830, 0.92)
-      .setStrokeStyle(2, 0xf8f8f8).setScrollFactor(0).setDepth(20);
-    const nome = this.add.text(x + 8, y + 8, "", Object.assign({ color: "#f8f8f8" }, estilo))
+    const L = 176, A = comNumeros ? 58 : 44;
+    const g = this.add.rectangle(x + L / 2, y + A / 2, L, A, 0xf8f0d8, 1)
+      .setStrokeStyle(2, 0x383830).setScrollFactor(0).setDepth(20);
+    // Cauda triangular no canto inferior (direita no inimigo, esquerda no jogador)
+    const tx = comNumeros ? x + 12 : x + L - 26;
+    this.add.triangle(tx - 1, y + A - 1, 0, 0, 16, 0, 8, 9, 0x383830)
+      .setScrollFactor(0).setDepth(20);
+    this.add.triangle(tx, y + A - 1, 0, 0, 14, 0, 7, 8, 0xf8f0d8)
+      .setScrollFactor(0).setDepth(20);
+    const nome = this.add.text(x + 8, y + 6, "", Object.assign({ color: "#303028" }, estilo))
       .setScrollFactor(0).setDepth(21);
-    const nivel = this.add.text(x + 172, y + 8, "", Object.assign({ color: "#ffd75e" }, estilo))
+    const nivel = this.add.text(x + L - 8, y + 6, "", Object.assign({ color: "#a03830" }, estilo))
       .setOrigin(1, 0).setScrollFactor(0).setDepth(21);
-    const barraFundo = this.add.rectangle(x + 8, y + 30, 120, 8, 0x303850)
+    const linhaY = y + (comNumeros ? 22 : 20);
+    this.add.text(x + 8, linhaY, "HP", Object.assign({ color: "#b83830" }, estilo))
+      .setScrollFactor(0).setDepth(21);
+    const bx = x + 36, bw = comNumeros ? 88 : 118;
+    const barraFundo = this.add.rectangle(bx, linhaY, bw, 8, 0x404038)
       .setOrigin(0, 0).setScrollFactor(0).setDepth(21);
-    const barra = this.add.rectangle(x + 8, y + 30, 120, 8, 0x58c058)
+    const barra = this.add.rectangle(bx, linhaY, bw, 8, 0x58c058)
       .setOrigin(0, 0).setScrollFactor(0).setDepth(22);
-    const numeros = this.add.text(x + 8, y + 42, "", Object.assign({ color: "#f8f8f8" }, estilo))
+    const numeros = this.add.text(bx + bw + 8, linhaY, "", Object.assign({ color: "#303028" }, estilo))
       .setScrollFactor(0).setDepth(21).setVisible(comNumeros);
-    return { g, nome, nivel, barraFundo, barra, numeros, comNumeros };
+    let expFundo = null, expBarra = null;
+    if (comNumeros) {
+      expFundo = this.add.rectangle(x + 8, y + 40, L - 16, 5, 0x404038)
+        .setOrigin(0, 0).setScrollFactor(0).setDepth(21);
+      expBarra = this.add.rectangle(x + 8, y + 40, L - 16, 5, 0x4898e8)
+        .setOrigin(0, 0).setScrollFactor(0).setDepth(22);
+    }
+    return { g, nome, nivel, barraFundo, barra, numeros, expFundo, expBarra, comNumeros };
   }
 
   _corBarra(r) {
@@ -126,6 +152,10 @@ class BatalhaScene extends Phaser.Scene {
     const r = Math.max(0, m.hp / m.psMax);
     p.barra.setScale(r, 1);
     p.barra.setFillStyle(this._corBarra(r), 1);
+    if (p.expBarra) {
+      const necessario = Math.max(1, AUR.xpParaProxNivel(m.nivel));
+      p.expBarra.setScale(Math.min(1, m.xp / necessario), 1);
+    }
   }
 
   _pintarNumeros(p, m) {
@@ -187,8 +217,8 @@ class BatalhaScene extends Phaser.Scene {
     if (tipo === "principal") {
       def = {
         cols: 2,
-        fundo: { x: 296, y: 186, w: 176, h: 76 },
-        pos: [[306, 198], [390, 198], [306, 226], [390, 226]],
+        fundo: { x: 296, y: 208, w: 176, h: 60 },
+        pos: [[306, 214], [390, 214], [306, 238], [390, 238]],
         itens: [
           { texto: "Luta", cor: "#f8f8f8", acao: () => this._escolherLuta() },
           { texto: "Mochila", cor: "#f8f8f8", acao: () => this._abrirMenu("mochila") },
@@ -200,8 +230,8 @@ class BatalhaScene extends Phaser.Scene {
       const m = this.equipa[this.ativoIdx];
       def = {
         cols: 2,
-        fundo: { x: 8, y: 186, w: 464, h: 76 },
-        pos: [[18, 198], [252, 198], [18, 226], [252, 226]],
+        fundo: { x: 8, y: 208, w: 464, h: 60 },
+        pos: [[18, 214], [252, 214], [18, 238], [252, 238]],
         itens: m.golpes.map((g, i) => {
           const golpe = AUR.GOLPES[g.chave];
           const corTipo = "#" + AUR.TIPOS[golpe.tipo].cor.toString(16).padStart(6, "0");
@@ -219,8 +249,8 @@ class BatalhaScene extends Phaser.Scene {
       const esferas = AUR.Estado.mochila.esferas || 0;
       def = {
         cols: 1,
-        fundo: { x: 8, y: 186, w: 464, h: 76 },
-        pos: [[18, 196], [18, 222]],
+        fundo: { x: 8, y: 208, w: 464, h: 60 },
+        pos: [[18, 214], [18, 238]],
         itens: [
           {
             texto: "Poção x" + pocoes + " (cura 20 PS)",
@@ -237,8 +267,8 @@ class BatalhaScene extends Phaser.Scene {
       const n = visiveis.length;
       def = {
         cols: 1,
-        fundo: { x: 8, y: 186, w: 464, h: Math.min(76, 16 + n * 20) },
-        pos: visiveis.map((_, i) => [18, 194 + i * 20]),
+        fundo: { x: 8, y: 186, w: 288, h: Math.min(82, 16 + n * 20) },
+        pos: visiveis.map((_, i) => [14, 192 + i * 20]),
         itens: visiveis.map((m, i) => ({
           texto: AUR.ESPECIES[m.id].nome + " N" + m.nivel + "  " + m.hp + "/" + m.psMax + (m.hp <= 0 ? " (desmaiado)" : ""),
           cor: m.hp <= 0 ? "#f85838" : (i === this.ativoIdx ? "#ffd75e" : "#f8f8f8"),
@@ -255,8 +285,8 @@ class BatalhaScene extends Phaser.Scene {
 
     // Fundo do menu
     const f = def.fundo;
-    const bg = this.add.rectangle(f.x + f.w / 2, f.y + f.h / 2, f.w, f.h, 0x101830, 0.95)
-      .setStrokeStyle(2, 0xf8f8f8).setScrollFactor(0).setDepth(9400);
+    const bg = this.add.rectangle(f.x + f.w / 2, f.y + f.h / 2, f.w, f.h, 0x202848, 0.97)
+      .setStrokeStyle(2, 0xf8c830).setScrollFactor(0).setDepth(9400);
     this.menuTextos.push(bg);
 
     // Textos dos itens

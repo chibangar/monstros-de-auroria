@@ -31,6 +31,10 @@ class BootScene extends Phaser.Scene {
       this.load.image(id + "_back", "assets/monsters/" + id + "_back.png");
     }
 
+    // ---- Fundos de batalha (pixel-art, uma cena por ambiente) ----
+    this.load.image("battle_campo", "assets/battle/campo.png");
+    this.load.image("battle_caminho", "assets/battle/caminho.png");
+
     // ---- Objetos ----
     this.load.image("orb", "assets/orb.png");
     this.load.image("potion", "assets/potion.png");

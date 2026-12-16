@@ -451,7 +451,7 @@ class MundoScene extends Phaser.Scene {
     this.time.delayedCall(240, () => {
       this.cameras.main.fadeOut(350, 0, 0, 0);
       this.cameras.main.once("camerafadeoutcomplete", () => {
-        this.scene.start("Batalha", { tipo: "selvagem", selvagem: encontro });
+        this.scene.start("Batalha", { tipo: "selvagem", selvagem: encontro, zona: this.chaveMapa });
       });
     });
   }

@@ -15,6 +15,7 @@
   function CaixaDialogo(scene, opts) {
     this.scene = scene;
     this.captura = !opts || opts.captura !== false; // gerir input proprio?
+    this.batalha = !!(opts && opts.batalha);         // estilo caixa de batalha (Gen 4)
     this.ativo = false;       // true enquanto o dialogo está visível
     this.escrevendo = false;  // mecanografia em curso
     this.falas = [];          // [{nome, texto}]
@@ -30,16 +31,29 @@
   CaixaDialogo.prototype._criar = function () {
     const s = this.scene;
     const estilo = { fontFamily: '"PressStart2P", monospace', fontSize: "8px" };
-    // Fundo escuro com rebordo claro (estilo clássico)
-    this.fundo = s.add.rectangle(240, 224, 464, 76, 0x101830, 0.95)
-      .setStrokeStyle(2, 0xf8f8f8).setScrollFactor(0).setDepth(9500).setVisible(false);
-    this.nome = s.add.text(16, 194, "", Object.assign({ color: "#ffd75e" }, estilo))
-      .setScrollFactor(0).setDepth(9501).setVisible(false);
-    this.texto = s.add.text(16, 210, "", Object.assign({ color: "#f8f8f8", wordWrap: { width: 448 }, lineSpacing: 5 }, estilo))
-      .setScrollFactor(0).setDepth(9501).setVisible(false);
-    // Seta piscante a indicar "continua" ("v" porque a fonte pixel não tem triângulos)
-    this.seta = s.add.text(452, 244, "v", Object.assign({ color: "#ffd75e" }, estilo))
-      .setScrollFactor(0).setDepth(9501).setVisible(false);
+    if (this.batalha) {
+      // Faixa larga em baixo do ecra: azul-escuro com borda dourada (estilo Gen 4)
+      this.fundo = s.add.rectangle(240, 240, 480, 60, 0x202848, 0.97)
+        .setStrokeStyle(2, 0xf8c830).setScrollFactor(0).setDepth(9500).setVisible(false);
+      this.nome = s.add.text(12, 213, "", Object.assign({ color: "#ffd75e" }, estilo))
+        .setScrollFactor(0).setDepth(9501).setVisible(false);
+      this.texto = s.add.text(12, 225, "", Object.assign({ color: "#f8f8f8", wordWrap: { width: 452 }, lineSpacing: 4 }, estilo))
+        .setScrollFactor(0).setDepth(9501).setVisible(false);
+      // Seta de "continua": triangulo vermelho no canto inferior direito
+      this.seta = s.add.triangle(456, 251, 0, 0, 13, 0, 6, 8, 0xe04840)
+        .setScrollFactor(0).setDepth(9501).setVisible(false);
+    } else {
+      // Fundo escuro com rebordo claro (estilo classico do mundo)
+      this.fundo = s.add.rectangle(240, 224, 464, 76, 0x101830, 0.95)
+        .setStrokeStyle(2, 0xf8f8f8).setScrollFactor(0).setDepth(9500).setVisible(false);
+      this.nome = s.add.text(16, 194, "", Object.assign({ color: "#ffd75e" }, estilo))
+        .setScrollFactor(0).setDepth(9501).setVisible(false);
+      this.texto = s.add.text(16, 210, "", Object.assign({ color: "#f8f8f8", wordWrap: { width: 448 }, lineSpacing: 5 }, estilo))
+        .setScrollFactor(0).setDepth(9501).setVisible(false);
+      // Seta piscante a indicar "continua" ("v" porque a fonte pixel não tem triângulos)
+      this.seta = s.add.text(452, 244, "v", Object.assign({ color: "#ffd75e" }, estilo))
+        .setScrollFactor(0).setDepth(9501).setVisible(false);
+    }
     s.tweens.add({ targets: this.seta, alpha: 0.2, duration: 400, yoyo: true, repeat: -1 });
   };
 
