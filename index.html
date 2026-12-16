@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monstros de Auroria</title>
+<meta name="description" content="RPG HD-2D jogavel no browser, inspirado nos clssicos de GBA. Arte e musica 100% originais.">
+<style>
+  @font-face {
+    font-family: 'PressStart2P';
+    src: url('assets/fonts/PressStart2P-Regular.ttf') format('truetype');
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #1a1c2c;
+    color: #f4f4f4;
+    font-family: 'PressStart2P', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    image-rendering: pixelated;
+  }
+  .stars {
+    position: fixed; inset: 0; z-index: -1;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, #ffffff88 50%, transparent 51%),
+      radial-gradient(1px 1px at 60% 70%, #ffffff66 50%, transparent 51%),
+      radial-gradient(2px 2px at 80% 20%, #ffffff44 50%, transparent 51%),
+      radial-gradient(1px 1px at 40% 85%, #ffffff55 50%, transparent 51%),
+      radial-gradient(1px 1px at 90% 60%, #ffffff77 50%, transparent 51%);
+    background-size: 300px 300px;
+    animation: twinkling 3s ease-in-out infinite alternate;
+  }
+  @keyframes twinkling { from { opacity: .5; } to { opacity: 1; } }
+  h1 {
+    font-size: clamp(18px, 4vw, 36px);
+    color: #fcd97a;
+    text-shadow: 0 0 12px #f0803088, 3px 3px 0 #7a3a10;
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+  .sub { color: #96d05c; font-size: clamp(8px, 1.6vw, 12px); text-align: center; margin-bottom: 32px; }
+  .roster {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    gap: 12px;
+    max-width: 720px;
+    width: 100%;
+    margin-bottom: 32px;
+  }
+  .mon {
+    background: #252840;
+    border: 2px solid #3a3e5c;
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: transform .15s, border-color .15s;
+  }
+  .mon:hover { transform: translateY(-4px); border-color: #fcd97a; }
+  .mon img { width: 48px; height: 48px; image-rendering: pixelated; }
+  .mon span { font-size: 7px; color: #b8bcf0; }
+  .wip {
+    background: #252840;
+    border: 2px dashed #f0803088;
+    border-radius: 8px;
+    padding: 20px 28px;
+    text-align: center;
+    font-size: clamp(8px, 1.8vw, 12px);
+    line-height: 2;
+    color: #f4f4f4;
+    max-width: 640px;
+  }
+  .wip b { color: #fcd97a; }
+  .blink { animation: blink 1s steps(1) infinite; color: #96d05c; }
+  @keyframes blink { 50% { opacity: 0; } }
+  a { color: #7ebe70; }
+  footer { margin-top: 28px; font-size: 7px; color: #5a5e7c; text-align: center; line-height: 2; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<h1>MONSTROS<br>DE AURORIA</h1>
+<p class="sub">RPG HD-2D &middot; jogvel no browser &middot; inspirado nos clssicos de GBA</p>
+
+<div class="roster" id="roster"></div>
+
+<div class="wip">
+  <b>O JOGO EST A SER CONSTRUIDO</b><br>
+  Fase 1 de 4: mundo, vila e estrada em desenvolvimento.<br>
+  Batalhas, captura de monstros e efeitos HD-2D a caminho.<br>
+  <span class="blink">PREME INICIAR...</span>
+</div>
+
+<footer>
+  Arte, musica e codigo 100% originais &middot; sem assets da Nintendo<br>
+  <a href="https://github.com/chibangar/monstros-de-auroria">ver no GitHub</a>
+</footer>
+
+<script>
+  // 12 criaturas originais do jogo (sprites reais da pasta assets/)
+  var monstros = [
+    ["fagulha", "Fagulha", "fogo"], ["brasio", "Brasio", "fogo"],
+    ["aquari", "Aquari", "agua"], ["caracaua", "Caracaua", "agua"],
+    ["folhito", "Folhito", "planta"], ["tronqueira", "Tronqueira", "planta"],
+    ["zumbinho", "Zumbinho", "inseto"], ["vespaio", "Vespaio", "inseto"],
+    ["rochoso", "Rochoso", "pedra"], ["rochedor", "Rochedor", "pedra"],
+    ["ventinho", "Ventinho", "voador"], ["tempesta", "Tempesta", "voador"]
+  ];
+  var roster = document.getElementById("roster");
+  monstros.forEach(function (m) {
+    var div = document.createElement("div");
+    div.className = "mon";
+    div.innerHTML = '<img src="assets/monsters/' + m[0] + '_front.png" alt="' + m[1] + '"><span>' + m[1] + '</span>';
+    roster.appendChild(div);
+  });
+</script>
+</body>
+</html>
