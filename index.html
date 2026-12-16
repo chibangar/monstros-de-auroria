@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monstros de Auroria</title>
-<meta name="description" content="RPG HD-2D jogavel no browser, inspirado nos clssicos de GBA. Arte e musica 100% originais.">
+<meta name="description" content="RPG HD-2D jogável no browser, inspirado nos clássicos de GBA. Arte e música 100% originais.">
 <style>
   @font-face {
     font-family: 'PressStart2P';
@@ -43,14 +43,30 @@
     line-height: 1.6;
     margin-bottom: 8px;
   }
-  .sub { color: #96d05c; font-size: clamp(8px, 1.6vw, 12px); text-align: center; margin-bottom: 32px; }
+  .sub { color: #96d05c; font-size: clamp(8px, 1.6vw, 12px); text-align: center; margin-bottom: 24px; }
+  .jogar {
+    display: inline-block;
+    background: #f08030;
+    color: #1a1c2c;
+    border: 3px solid #fcd97a;
+    border-radius: 8px;
+    padding: 16px 32px;
+    font-family: 'PressStart2P', monospace;
+    font-size: clamp(10px, 2vw, 14px);
+    text-decoration: none;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 0 #7a3a10;
+    animation: pulso 1.2s ease-in-out infinite;
+  }
+  .jogar:hover { background: #fcd97a; }
+  @keyframes pulso { 50% { transform: translateY(-3px); box-shadow: 0 7px 0 #7a3a10; } }
   .roster {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
     gap: 12px;
     max-width: 720px;
     width: 100%;
-    margin-bottom: 32px;
+    margin-bottom: 28px;
   }
   .mon {
     background: #252840;
@@ -70,37 +86,37 @@
     background: #252840;
     border: 2px dashed #f0803088;
     border-radius: 8px;
-    padding: 20px 28px;
+    padding: 18px 26px;
     text-align: center;
-    font-size: clamp(8px, 1.8vw, 12px);
+    font-size: clamp(8px, 1.8vw, 11px);
     line-height: 2;
     color: #f4f4f4;
     max-width: 640px;
   }
   .wip b { color: #fcd97a; }
-  .blink { animation: blink 1s steps(1) infinite; color: #96d05c; }
-  @keyframes blink { 50% { opacity: 0; } }
-  a { color: #7ebe70; }
-  footer { margin-top: 28px; font-size: 7px; color: #5a5e7c; text-align: center; line-height: 2; }
+  footer { margin-top: 24px; font-size: 7px; color: #5a5e7c; text-align: center; line-height: 2; }
+  a.git { color: #7ebe70; }
 </style>
 </head>
 <body>
 <div class="stars"></div>
 <h1>MONSTROS<br>DE AURORIA</h1>
-<p class="sub">RPG HD-2D &middot; jogvel no browser &middot; inspirado nos clssicos de GBA</p>
+<p class="sub">RPG HD-2D &middot; jogável no browser &middot; inspirado nos clássicos de GBA</p>
+
+<a class="jogar" href="jogo.html">&#9654; JOGAR AGORA</a>
 
 <div class="roster" id="roster"></div>
 
 <div class="wip">
-  <b>O JOGO EST A SER CONSTRUIDO</b><br>
-  Fase 1 de 4: mundo, vila e estrada em desenvolvimento.<br>
-  Batalhas, captura de monstros e efeitos HD-2D a caminho.<br>
-  <span class="blink">PREME INICIAR...</span>
+  <b>JÁ JOGÁVEL — FASE 1 DE 4</b><br>
+  Ecrã de título, Vila Corala e Estrada Verde: anda, explora e guarda o jogo.<br>
+  Batalhas, captura de monstros e efeitos HD-2D a caminho da próxima fase.<br>
+  Controlos: setas para andar &middot; Z/Enter para confirmar
 </div>
 
 <footer>
-  Arte, musica e codigo 100% originais &middot; sem assets da Nintendo<br>
-  <a href="https://github.com/chibangar/monstros-de-auroria">ver no GitHub</a>
+  Arte, música e código 100% originais &middot; sem assets da Nintendo<br>
+  <a class="git" href="https://github.com/chibangar/monstros-de-auroria">ver no GitHub</a>
 </footer>
 
 <script>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monstros de Auroria — Jogo</title>
+  <style>
+    /* Fonte pixel oficial (licenca OFL) carregada localmente, sem internet */
+    @font-face {
+      font-family: "PressStart2P";
+      src: url("assets/fonts/PressStart2P-Regular.ttf") format("truetype");
+      font-display: block;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #000;
+      height: 100%;
+      overflow: hidden;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Pixeis nítidos quando o canvas é escalado */
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+    /* Elemento invisível para forçar o carregamento da fonte antes do jogo arrancar */
+    #preload-fonte {
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+      font-family: "PressStart2P";
+      font-size: 8px;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <span id="preload-fonte">AURORIA</span>
+
+  <!-- Phaser local (sem CDN) -->
+  <script src="lib/phaser.min.js"></script>
+
+  <!-- Dados, estado, áudio e efeitos (ordem importa: dependências primeiro) -->
+  <script src="js/data.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/fx.js"></script>
+
+  <!-- Cenas -->
+  <script src="js/scenes/Boot.js"></script>
+  <script src="js/scenes/Titulo.js"></script>
+  <script src="js/scenes/Mundo.js"></script>
+
+  <!-- Arranque (último: instancia o Phaser.Game depois da fonte carregar) -->
+  <script src="js/main.js"></script>
+</body>
+</html>
