@@ -34,7 +34,7 @@
         // Sem som ate o utilizador interagir e o browser o desbloquear
         noAudio: false
       },
-      scene: [BootScene, TituloScene, MundoScene]
+      scene: [BootScene, TituloScene, IntroScene, MundoScene, BatalhaScene]
     };
 
     new Phaser.Game(config);

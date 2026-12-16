@@ -41,6 +41,16 @@
         ctx.fillRect(0, 0, 2, 2);
         tex.refresh();
       }
+      // Plataforma elíptica suave (chão dos monstros na cena de Batalha)
+      if (!scene.textures.exists("plataforma")) {
+        const tex = scene.textures.createCanvas("plataforma", 96, 24);
+        const ctx = tex.getContext();
+        ctx.fillStyle = "rgba(0,0,0,0.20)";
+        ctx.beginPath();
+        ctx.ellipse(48, 12, 46, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        tex.refresh();
+      }
     },
 
     // -----------------------------------------------------------------

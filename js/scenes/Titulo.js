@@ -101,14 +101,18 @@ class TituloScene extends Phaser.Scene {
   confirmar() {
     const escolha = this.opcoes[this.selecionado];
     AUR.Audio.sfx("select");
+    let destino = "Mundo";
     if (escolha === "Continuar") {
       AUR.carregar();
+      // Sem intro vista (ou sem equipa): passa primeiro pela Intro
+      if (!AUR.Estado.flags.introVista || !AUR.Estado.equipa.length) destino = "Intro";
     } else {
       AUR.novoJogo();
+      destino = "Intro"; // Nova Jornada: abertura + escolha do inicial
     }
     this.cameras.main.fadeOut(300, 0, 0, 0);
     this.cameras.main.once("camerafadeoutcomplete", () => {
-      this.scene.start("Mundo");
+      this.scene.start(destino);
     });
   }
 }

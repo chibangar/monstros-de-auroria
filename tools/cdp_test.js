@@ -24,6 +24,7 @@ async function main() {
   const perfil = path.join(process.env.TEMP || ".", "cdp-perfil-jogo");
   const chrome = spawn(CHROME, [
     "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run", "--no-default-browser-check",
+    "--mute-audio",
     `--remote-debugging-port=${PORT}`, "--window-size=960,540",
     "--user-data-dir=" + perfil, "--autoplay-policy=no-user-gesture-required",
     "about:blank",

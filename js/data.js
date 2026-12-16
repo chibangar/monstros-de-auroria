@@ -151,6 +151,43 @@ AUR.xpGanho = function (especieVencida, nivelVencido) {
 };
 
 // ---------------------------------------------------------------------
+// Instancia de monstro (membro da equipa ou selvagem)
+//   { id, nivel, xp, hp, psMax, atq, def, vel, golpes:[{chave,pp,ppMax}] }
+// ---------------------------------------------------------------------
+AUR.criarMonstro = function (id, nivel) {
+  const esp = AUR.ESPECIES[id];
+  const st = AUR.statsPara(id, nivel);
+  return {
+    id: id,
+    nivel: nivel,
+    xp: 0,
+    hp: st.ps,
+    psMax: st.ps,
+    atq: st.atq,
+    def: st.def,
+    vel: st.vel,
+    golpes: esp.golpes.map(function (chave) {
+      const ppMax = AUR.GOLPES[chave].pp;
+      return { chave: chave, pp: ppMax, ppMax: ppMax };
+    })
+  };
+};
+
+// Cura completamente a equipa (PS e PP de todos os golpes).
+AUR.curarEquipa = function () {
+  for (const m of AUR.Estado.equipa) {
+    m.hp = m.psMax;
+    for (const g of m.golpes) g.pp = g.ppMax;
+  }
+};
+
+// Indice do primeiro monstro vivo da equipa (-1 se todos desmaiaram).
+AUR.primeiroVivo = function (equipa) {
+  for (let i = 0; i < equipa.length; i++) if (equipa[i].hp > 0) return i;
+  return -1;
+};
+
+// ---------------------------------------------------------------------
 // Tabelas de encontro por zona (peso = peso relativo; niveis = [min,max])
 // ---------------------------------------------------------------------
 AUR.ENCONTROS = {
@@ -268,6 +305,29 @@ AUR.MAPAS = {
       { x: 15, y: 0, destino: "estrada", spawnX: 9,  spawnY: 44, dir: "up" },
       { x: 16, y: 0, destino: "estrada", spawnX: 9,  spawnY: 44, dir: "up" }
     ],
+    // Interacoes: tiles com os quais se interage de frente (Z/Enter).
+    //   cura = Centro de Cura · casa = casa do jogador · loja = loja
+    //   casa2 = outra casa (sabor) · placa = placa de aviso
+    interacoes: [
+      { x: 6,  y: 6,  tipo: "cura" },   // Centro de Cura (porta do 1. predio)
+      { x: 23, y: 7,  tipo: "loja" },   // Loja (porta do 2. predio)
+      { x: 8,  y: 14, tipo: "casa" },   // Casa do jogador (porta do 3. predio)
+      { x: 23, y: 16, tipo: "casa2" },  // Casa de um residente (porta do 4. predio)
+      { x: 18, y: 10, tipo: "placa", texto: "Vila Corala - o primeiro passo de toda a jornada." }
+    ],
+    // NPCs: dialogue simples; o sprite reusa a sheet do heroi com tinta.
+    npcs: [
+      { x: 10, y: 19, dir: "down", nome: "Velho Marés", cor: 0xbcc8d4,
+        falas: [
+          "O mar de Corala dá-nos peixe... e sonhos.",
+          "Os monstros do tipo voador adoram a brisa do mar!"
+        ] },
+      { x: 12, y: 8, dir: "down", nome: "Menina Lia", cor: 0xf2c9a0,
+        falas: [
+          "O Centro de Cura fica a noroeste, perto das casas.",
+          "A minha mãe diz que a relva alta esconde monstros selvagens..."
+        ] }
+    ],
     linhas: [
       // Topo (linhas 0-1): borda de arvores com o caminho da saida a norte
       // nas colunas 15-16. Construido com repeat() para garantir 32 colunas.
@@ -313,6 +373,19 @@ AUR.MAPAS = {
       // Saida a sul (base) -> Vila Corala
       { x: 9,  y: 45, destino: "vila", spawnX: 15, spawnY: 2, dir: "down" },
       { x: 10, y: 45, destino: "vila", spawnX: 15, spawnY: 2, dir: "down" }
+    ],
+    interacoes: [
+      // Placas: conta-se "tt" + 3 pontos -> a placa fica na coluna 5
+      { x: 5, y: 5,  tipo: "placa", texto: "Estrada Verde - cuidado: monstros selvagens vivem na relva alta." },
+      { x: 5, y: 44, tipo: "placa", texto: "Saida para Vila Corala, a sul. Bom caminho!" }
+    ],
+    npcs: [
+      { x: 14, y: 12, dir: "left", nome: "Guarda Pedro", cor: 0x9fcf9f,
+        falas: [
+          "Cuido da relva desta estrada há anos.",
+          "Monstros selvagens escondem-se nos tufos mais altos. Pisa com cuidado!",
+          "Em caso de dúvida, cura na Vila Corala antes de seguir a norte."
+        ] }
     ],
     linhas: [
       "tttttttttttttttttttt",

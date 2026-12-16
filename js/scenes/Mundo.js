@@ -47,11 +47,14 @@ class MundoScene extends Phaser.Scene {
     const aguaSprites = [];
     const janelas = [];
     const solido = [];
+    const erva = [];
     for (let y = 0; y < altura; y++) {
       solido[y] = [];
+      erva[y] = [];
       for (let x = 0; x < largura; x++) {
         const nome = CAR[linhas[y][x]] || "grass_a";
         solido[y][x] = !!solidosPorNome[nome];
+        erva[y][x] = (nome === "tallgrass"); // relva alta: encontros selvagens
         const idx = (porNome[nome] !== undefined) ? porNome[nome] : 0;
         const sp = this.add.sprite(x * 16, y * 16, "tiles", "tile_" + idx);
         sp.setOrigin(0, 0);
@@ -61,6 +64,10 @@ class MundoScene extends Phaser.Scene {
       }
     }
     this.solido = solido;
+    this.erva = erva;
+
+    // NPCs (fase 4): o tile de cada NPC torna-se solido
+    this._construirNPCs();
 
     // Limites da camara ao tamanho do mapa
     this.cameras.main.setBounds(0, 0, largura * 16, altura * 16);
@@ -83,6 +90,25 @@ class MundoScene extends Phaser.Scene {
     this.teclas = this.input.keyboard.addKeys("UP,DOWN,LEFT,RIGHT,W,A,S,D,SHIFT");
     this.aMover = false;
     this.bloqueado = false;
+    this.bloqueadoUI = false; // durante dialogos/curto apos eles
+    this.naLoja = false;      // painel da loja aberto
+
+    // Caixa de dialogo (interacoes, NPCs, placas)
+    this.caixa = new AUR.CaixaDialogo(this);
+
+    // Z / Enter / Space: interagir com o tile da frente
+    this.input.keyboard.on("keydown-Z", () => this.interagir());
+    this.input.keyboard.on("keydown-ENTER", () => this.interagir());
+    this.input.keyboard.on("keydown-SPACE", () => this.interagir());
+
+    // Controlos da loja (so ativos com a loja aberta)
+    this.input.keyboard.on("keydown-Z", () => { if (this.naLoja) this._comprarLoja(); });
+    this.input.keyboard.on("keydown-X", () => { if (this.naLoja) this._fecharLoja(); });
+    this.input.keyboard.on("keydown-ESCAPE", () => { if (this.naLoja) this._fecharLoja(); });
+    this.input.keyboard.on("keydown-UP", () => { if (this.naLoja) this._moverLoja(-1); });
+    this.input.keyboard.on("keydown-DOWN", () => { if (this.naLoja) this._moverLoja(1); });
+    this.input.keyboard.on("keydown-W", () => { if (this.naLoja) this._moverLoja(-1); });
+    this.input.keyboard.on("keydown-S", () => { if (this.naLoja) this._moverLoja(1); });
 
     // Musica do mapa
     if (mapaDef.musica) AUR.Audio.tocarMusica(mapaDef.musica);
@@ -192,6 +218,18 @@ class MundoScene extends Phaser.Scene {
         return;
       }
     }
+
+    // Encontros selvagens na relva alta (~10% por passo, fase 6)
+    if (this.erva[this.ty][this.tx]) {
+      const zona = AUR.ENCONTROS[this.chaveMapa];
+      if (zona && zona.taxa > 0 && Math.random() < zona.taxa) {
+        const encontro = AUR.sortearEncontro(this.chaveMapa);
+        if (encontro) {
+          this._iniciarEncontro(encontro);
+          return;
+        }
+      }
+    }
   }
 
   transitar(s) {
@@ -204,6 +242,208 @@ class MundoScene extends Phaser.Scene {
     this.cameras.main.fadeOut(250, 0, 0, 0);
     this.cameras.main.once("camerafadeoutcomplete", () => {
       this.scene.restart({ mapa: s.destino });
+    });
+  }
+
+  // -------------------------------------------------------------------
+  // NPCs (fase 4): sprites reutilizados da sheet do heroi com tinta.
+  // O tile de cada NPC torna-se solido; falar = interagir de frente.
+  // -------------------------------------------------------------------
+  _construirNPCs() {
+    const lista = this.mapaDef.npcs || [];
+    for (const n of lista) {
+      if (!this.dentro(n.x, n.y)) continue;
+      this.solido[n.y][n.x] = true; // NPC bloqueia a passagem
+      const linha = (AUR.HeroInfo && AUR.HeroInfo.linhasDir[n.dir]) || 0;
+      const sp = this.add.sprite(n.x * 16, n.y * 16, "hero", "hero_" + linha + "_0");
+      sp.setOrigin(0, 0);
+      sp.setDepth(9);
+      if (n.cor !== undefined) sp.setTint(n.cor);
+      // Nome por cima da cabeca (camada do mundo, por baixo da UI)
+      this.add.text(n.x * 16 + 8, n.y * 16 - 3, n.nome, {
+        fontFamily: '"PressStart2P", monospace',
+        fontSize: "6px",
+        color: "#ffffff",
+        stroke: "#000000",
+        strokeThickness: 2
+      }).setOrigin(0.5, 1).setDepth(100);
+    }
+  }
+
+  // -------------------------------------------------------------------
+  // Interacao (Z/Enter/Space): verifica o tile da frente
+  // -------------------------------------------------------------------
+  interagir() {
+    if (this.bloqueado || this.bloqueadoUI || this.aMover || this.naLoja) return;
+    if (this.caixa.ativo) return;
+    const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[this.dir] || [0, -1];
+    const fx = this.tx + d[0];
+    const fy = this.ty + d[1];
+
+    // 1) Ha um NPC da frente?
+    const npcs = this.mapaDef.npcs || [];
+    for (const n of npcs) {
+      if (n.x === fx && n.y === fy) {
+        const falas = n.falas.map((t, i) => ({ nome: i === 0 ? n.nome : "", texto: t }));
+        this._falar(falas, null);
+        return;
+      }
+    }
+
+    // 2) Ha um ponto de interacao da frente? (porta, placa)
+    const intcs = this.mapaDef.interacoes || [];
+    for (const it of intcs) {
+      if (it.x !== fx || it.y !== fy) continue;
+      switch (it.tipo) {
+        case "cura":
+          this._falar([
+            { nome: "Enfermeira Amélia", texto: "Bem-vindo ao Centro de Cura de Corala!" },
+            { nome: "Enfermeira Amélia", texto: "Vou tratar dos teus monstros... Pronto!" },
+            { texto: "A tua equipa está com plena energia!" }
+          ], () => {
+            AUR.curarEquipa();
+            AUR.guardar();
+            AUR.Audio.sfx("heal");
+            this._toast("Equipa curada!");
+          });
+          break;
+        case "casa":
+          this._falar([
+            { texto: "Bem-vindo a casa! Cheira a café fresquinho..." },
+            { texto: "Descansa um pouco... (equipa curada e progresso guardado)" }
+          ], () => {
+            AUR.curarEquipa();
+            AUR.guardar();
+            AUR.Audio.sfx("heal");
+            this._toast("Progresso guardado!");
+          });
+          break;
+        case "loja":
+          this._abrirLoja();
+          break;
+        case "casa2":
+          this._falar([{ texto: "Está fechada. Ouvem-se tarareos abafados lá dentro." }], null);
+          break;
+        case "placa":
+          this._falar([{ texto: it.texto || "..." }], null);
+          break;
+      }
+      return;
+    }
+  }
+
+  // Envelope de dialogo: bloqueia o input durante a conversa e um curto
+  // periodo apos ela (evita que o mesmo Z dispare duas acoes).
+  _falar(falas, depois) {
+    this.bloqueadoUI = true;
+    this.caixa.mostrar(falas, () => {
+      this.time.delayedCall(160, () => {
+        this.bloqueadoUI = false;
+        if (depois) depois();
+      });
+    });
+  }
+
+  // Mensagem curta flutuante ao centro do ecran
+  _toast(msg) {
+    const t = this.add.text(240, 120, msg, {
+      fontFamily: '"PressStart2P", monospace',
+      fontSize: "8px",
+      color: "#ffffff",
+      backgroundColor: "#101830",
+      padding: { x: 6, y: 4 }
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(9700);
+    this.tweens.add({
+      targets: t, alpha: 0, y: 108, duration: 1200, delay: 600,
+      onComplete: () => t.destroy()
+    });
+  }
+
+  // -------------------------------------------------------------------
+  // Loja simples (pocoes e esferas) — fase 4
+  // -------------------------------------------------------------------
+  _abrirLoja() {
+    this.naLoja = true;
+    this.selLoja = 0;
+    const estilo = { fontFamily: '"PressStart2P", monospace' };
+    this.lojaGrupo = [];
+    const add = (x, y, txt, tam, cor) => {
+      const t = this.add.text(x, y, txt, Object.assign({ fontSize: tam + "px", color: cor }, estilo))
+        .setScrollFactor(0).setDepth(9601);
+      this.lojaGrupo.push(t);
+      return t;
+    };
+    // Painel de fundo
+    const fundo = this.add.rectangle(240, 130, 336, 176, 0x101830, 0.96)
+      .setStrokeStyle(2, 0xf8f8f8).setScrollFactor(0).setDepth(9600);
+    this.lojaGrupo.push(fundo);
+    add(240, 54, "LOJA DE CORALA", 10, "#ffd75e").setOrigin(0.5);
+    this.lojaMoedas = add(240, 74, "", 8, "#ffffff").setOrigin(0.5);
+    this.lojaItens = [];
+    for (let i = 0; i < AUR.LOJA.length; i++) {
+      this.lojaItens.push(add(96, 100 + i * 24, "", 8, "#ffffff"));
+    }
+    this.lojaDesc = add(240, 152, "", 7, "#aaaaaa").setOrigin(0.5);
+    add(240, 180, "Z compra  ·  X fecha", 7, "#dddddd").setOrigin(0.5);
+    this._atualizarLoja();
+  }
+
+  _atualizarLoja() {
+    this.lojaMoedas.setText("Moedas: " + AUR.Estado.moedas);
+    for (let i = 0; i < AUR.LOJA.length; i++) {
+      const item = AUR.LOJA[i];
+      const qtd = AUR.Estado.mochila[item.id] || 0;
+      const sel = i === this.selLoja;
+      this.lojaItens[i].setColor(sel ? "#ffd75e" : "#ffffff");
+      this.lojaItens[i].setText((sel ? "> " : "  ") + item.nome + " - " + item.preco + " moedas (" + qtd + ")");
+    }
+    const item = AUR.LOJA[this.selLoja];
+    this.lojaDesc.setText(item.desc || "");
+  }
+
+  _moverLoja(dir) {
+    if (!this.naLoja) return;
+    this.selLoja = (this.selLoja + dir + AUR.LOJA.length) % AUR.LOJA.length;
+    AUR.Audio.sfx("blip");
+    this._atualizarLoja();
+  }
+
+  _comprarLoja() {
+    if (!this.naLoja) return;
+    const item = AUR.LOJA[this.selLoja];
+    if (AUR.Estado.moedas < item.preco) {
+      AUR.Audio.sfx("cancel");
+      this._toast("Moedas insuficientes!");
+      return;
+    }
+    AUR.Estado.moedas -= item.preco;
+    AUR.Estado.mochila[item.id] = (AUR.Estado.mochila[item.id] || 0) + 1;
+    AUR.guardar();
+    AUR.Audio.sfx("select");
+    this.atualizarHUD();
+    this._atualizarLoja();
+  }
+
+  _fecharLoja() {
+    if (!this.naLoja) return;
+    this.naLoja = false;
+    AUR.Audio.sfx("cancel");
+    for (const o of this.lojaGrupo) o.destroy();
+    this.lojaGrupo = null;
+  }
+
+  // -------------------------------------------------------------------
+  // Encontro selvagem: flash branco + SFX + fade para a cena Batalha
+  // -------------------------------------------------------------------
+  _iniciarEncontro(encontro) {
+    this.bloqueado = true;
+    AUR.Audio.sfx("encounter");
+    this.cameras.main.flash(220, 255, 255, 255);
+    this.time.delayedCall(240, () => {
+      this.cameras.main.fadeOut(350, 0, 0, 0);
+      this.cameras.main.once("camerafadeoutcomplete", () => {
+        this.scene.start("Batalha", { tipo: "selvagem", selvagem: encontro });
+      });
     });
   }
 
@@ -227,7 +467,7 @@ class MundoScene extends Phaser.Scene {
   // Loop principal
   // -------------------------------------------------------------------
   update(time, delta) {
-    if (this.bloqueado) return;
+    if (this.bloqueado || this.bloqueadoUI || this.naLoja) return;
 
     // Movimento (só quando não está em animação de passo)
     if (!this.aMover) {
