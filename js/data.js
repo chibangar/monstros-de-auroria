@@ -315,14 +315,14 @@ AUR.MAPAS = {
       { x: 23, y: 16, tipo: "casa2" },  // Casa de um residente (porta do 4. predio)
       { x: 18, y: 10, tipo: "placa", texto: "Vila Corala - o primeiro passo de toda a jornada." }
     ],
-    // NPCs: dialogue simples; o sprite reusa a sheet do heroi com tinta.
+    // NPCs: dialogue simples; sprite proprio em npcs.png (campo "sprite").
     npcs: [
-      { x: 10, y: 19, dir: "down", nome: "Velho Marés", cor: 0xbcc8d4,
+      { x: 10, y: 19, dir: "down", nome: "Velho Marés", sprite: "velho_mares",
         falas: [
           "O mar de Corala dá-nos peixe... e sonhos.",
           "Os monstros do tipo voador adoram a brisa do mar!"
         ] },
-      { x: 12, y: 8, dir: "down", nome: "Menina Lia", cor: 0xf2c9a0,
+      { x: 12, y: 8, dir: "down", nome: "Menina Lia", sprite: "menina_lia",
         falas: [
           "O Centro de Cura fica a noroeste, perto das casas.",
           "A minha mãe diz que a relva alta esconde monstros selvagens..."
@@ -380,7 +380,7 @@ AUR.MAPAS = {
       { x: 5, y: 44, tipo: "placa", texto: "Saida para Vila Corala, a sul. Bom caminho!" }
     ],
     npcs: [
-      { x: 14, y: 12, dir: "left", nome: "Guarda Pedro", cor: 0x9fcf9f,
+      { x: 14, y: 12, dir: "left", nome: "Guarda Pedro", sprite: "guarda_pedro",
         falas: [
           "Cuido da relva desta estrada há anos.",
           "Monstros selvagens escondem-se nos tufos mais altos. Pisa com cuidado!",

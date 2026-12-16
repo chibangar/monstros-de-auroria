@@ -206,183 +206,254 @@ def tile_fence():
         px[7][x] = PAL["fence_dark"] if x % 4 else PAL["fence"]
     return to_img(px)
 
-# ---------------- heroi (ASCII art 16x16) ----------------
-HPAL = {
-    ".": None,
-    "c": hx("3aa6a0"), "C": hx("2a7a76"),   # gorro teal
-    "s": hx("f2c29a"), "S": hx("d29a72"),   # pele
-    "h": hx("4a3226"),                       # cabelo
-    "e": hx("22303a"),                       # olho
-    "j": hx("3a56a8"), "J": hx("2a3e7c"),   # casaco
-    "w": hx("f4f4f4"),                       # barra branca
-    "p": hx("4c4c58"),                       # calcas
-    "b": hx("7a4a26"),                       # botas
+# ---------------- personagens (ASCII art 16x16, motor v2) ----------------
+# Caracteres: c/C/h chapeu (base/escuro/brilho) | H cabelo | s/S pele (base/sombra)
+# e olho | w brilho | m boca | j/J/t casaco (base/sombra/brilho) | x branco
+# p/P calcas | b/B botas | d/D vestido | gculos (g)
+OUTL = hx("1a1c24")
+
+BASE_PAL = {
+    "c": hx("c84040"), "C": hx("8c2828"), "h": hx("e87060"),
+    "H": hx("4a3226"),
+    "s": hx("f2c29a"), "S": hx("d29a72"),
+    "e": hx("22303a"), "w": hx("ffffff"), "m": hx("b06a50"),
+    "j": hx("3a8a84"), "J": hx("266058"), "t": hx("58b0a8"),
+    "x": hx("f0f0f0"),
+    "p": hx("484854"), "P": hx("303038"),
+    "b": hx("8a5a30"), "B": hx("5c3a1c"),
+    "d": hx("e8b830"), "D": hx("b08018"),
+    "g": hx("20242c"),
+    "r": hx("9aa0a8"),
 }
 
-HERO = {
+# 9 modelos base (a direita = espelho da esquerda). Cada linha tem 16 colunas.
+_T = {
     "down_idle": [
         "................",
         ".....cccccc.....",
-        "....cccccccc....",
-        "...cCccccccCc...",
+        "....cchccccc....",
         "...cccccccccc...",
-        "...hhsssssshh...",
-        "...hssssssssh...",
-        "....seessese....",
-        "....ssssssss....",
-        ".....sSSSSs.....",
-        "...jjwjjwjj.....",
-        "..sjjwjjwjjs....",
-        "..sjjwwwwjjs....",
-        "...jjjwwjjj.....",
-        "....pp..pp......",
-        "....bb..bb......",
+        "...CCCCCCCCCC...",
+        "...HHssssssHH...",
+        "...HssssssssH...",
+        "...HseesseesH...",
+        "...HssssssssH...",
+        "....sSSmmSSs....",
+        "...tjjjjjjjjt...",
+        "..sjjjjxxjjjjs..",
+        "..sjjjjxxjjjjs..",
+        "...JJJJJJJJJJ...",
+        "....pp....pp....",
+        "....bb....bb....",
     ],
-    "down_walk1": [
-        "................",
-        ".....cccccc.....",
-        "....cccccccc....",
-        "...cCccccccCc...",
-        "...cccccccccc...",
-        "...hhsssssshh...",
-        "...hssssssssh...",
-        "....seessese....",
-        "....ssssssss....",
-        ".....sSSSSs.....",
-        "...jjwjjwjj.....",
-        "..sjjwjjwjjs....",
-        "..sjjwwwwjjs....",
-        "...jjjwwjjj.....",
-        "....pppp........",
-        "...bb..bb.......",
-    ],
-    "down_walk2": [
-        "................",
-        ".....cccccc.....",
-        "....cccccccc....",
-        "...cCccccccCc...",
-        "...cccccccccc...",
-        "...hhsssssshh...",
-        "...hssssssssh...",
-        "....seessese....",
-        "....ssssssss....",
-        ".....sSSSSs.....",
-        "...jjwjjwjj.....",
-        "..sjjwjjwjjs....",
-        "..sjjwwwwjjs....",
-        "...jjjwwjjj.....",
-        "........pppp....",
-        ".......bb..bb...",
-    ],
+    "down_walk1": None,  # preencherido abaixo (pernas em tesoura)
+    "down_walk2": None,
     "up_idle": [
         "................",
         ".....cccccc.....",
-        "....cccccccc....",
-        "...cCccccccCc...",
+        "....cchccccc....",
         "...cccccccccc...",
-        "...hhhhhhhhhh...",
-        "...hhhhhhhhhh...",
-        "....hhhhhhhh....",
-        "....ssssssss....",
-        ".....sSSSSs.....",
-        "...jjjjjjjj.....",
-        "..sjjjjjjjjs....",
-        "..sjjwwwwjjs....",
-        "...jjjwwjjj.....",
-        "....pp..pp......",
-        "....bb..bb......",
-    ],
-    "up_walk1": [
-        "................",
-        ".....cccccc.....",
-        "....cccccccc....",
-        "...cCccccccCc...",
         "...cccccccccc...",
-        "...hhhhhhhhhh...",
-        "...hhhhhhhhhh...",
-        "....hhhhhhhh....",
-        "....ssssssss....",
-        ".....sSSSSs.....",
-        "...jjjjjjjj.....",
-        "..sjjjjjjjjs....",
-        "..sjjwwwwjjs....",
-        "...jjjwwjjj.....",
-        "....pppp........",
-        "...bb..bb.......",
+        "...HHHHHHHHHH...",
+        "...HHHHHHHHHH...",
+        "...HHHHHHHHHH...",
+        "....HHHHHHHH....",
+        "....ssSSSSss....",
+        "...tjjjjjjjjt...",
+        "..sjjjjjjjjjjs..",
+        "..sjjjjjjjjjjs..",
+        "...JJJJJJJJJJ...",
+        "....pp....pp....",
+        "....bb....bb....",
     ],
-    "up_walk2": [
-        "................",
-        ".....cccccc.....",
-        "....cccccccc....",
-        "...cCccccccCc...",
-        "...cccccccccc...",
-        "...hhhhhhhhhh...",
-        "...hhhhhhhhhh...",
-        "....hhhhhhhh....",
-        "....ssssssss....",
-        ".....sSSSSs.....",
-        "...jjjjjjjj.....",
-        "..sjjjjjjjjs....",
-        "..sjjwwwwjjs....",
-        "...jjjwwjjj.....",
-        "........pppp....",
-        ".......bb..bb...",
-    ],
+    "up_walk1": None,
+    "up_walk2": None,
     "left_idle": [
         "................",
         ".....cccccc.....",
-        "....cccccccc....",
-        "..cccccccccc....",
-        ".CCCCccccccc....",
-        "..hhsssssshh....",
-        "..hssssssssh....",
-        "...seesssssh....",
-        "...ssssssssh....",
-        "....sSSSSss.....",
-        "...jjwjjwjj.....",
-        "..sjjwjjwjj.....",
-        "..sjjwwwwjj.....",
-        "...jjjwwjj......",
-        "....pppp........",
-        "...bbbb.........",
+        "....cchccccc....",
+        "...cccccccccc...",
+        ".CCCCCCCccc.....",
+        "..HHssssssHH....",
+        "..HssssssssH....",
+        "..HsessssHH.....",
+        "..HsssSSssH.....",
+        "...ssmmss.......",
+        "...tjjjjjjt.....",
+        "..sjjjxxjjjs....",
+        "..sjjjxxjjjs....",
+        "...JJJJJJJJ.....",
+        "....pp..pp......",
+        "....bb..bb......",
     ],
-    "left_walk1": [
+    "left_walk1": None,
+    "left_walk2": None,
+}
+
+# pernas em tesoura: walk1 = perna da frente a esquerda; walk2 = espelhado
+def _legs(prefix, a, b, c, d):
+    """prefix = linhas 0-13 do modelo base; a/b = pernas botas."""
+    return _T[prefix][:14] + [a, b]
+
+for _d in ("down", "up"):
+    _base = _T[_d + "_idle"]
+    # passadas assimetricas: walk1 estende a perna esquerda, walk2 a direita
+    _T[_d + "_walk1"] = _base[:14] + ["...ppp....pp....", "..bbb.....bb...."]
+    _T[_d + "_walk2"] = _base[:14] + ["....pp....ppp...", "....bb.....bbb.."]
+_T["left_walk1"] = _T["left_idle"][:14] + ["...ppp..pp......", "..bbb..bb......."]
+_T["left_walk2"] = _T["left_idle"][:14] + ["....pp..ppp.....", "....bb..bbb....."]
+
+# topo de cabelo (substitui o chapeu nas linhas 1-4 quando sem_chapeu)
+SEMCCHAPEU = {
+    "down": [
         "................",
-        ".....cccccc.....",
-        "....cccccccc....",
-        "..cccccccccc....",
-        ".CCCCccccccc....",
-        "..hhsssssshh....",
-        "..hssssssssh....",
-        "...seesssssh....",
-        "...ssssssssh....",
-        "....sSSSSss.....",
-        "...jjwjjwjj.....",
-        "..sjjwjjwjj.....",
-        "..sjjwwwwjj.....",
-        "...jjjwwjj......",
-        "...pp..pp.......",
-        "..bb....bb......",
+        ".....HHHHHH.....",
+        "....HHHHHHHH....",
+        "...HHHHHHHHHH...",
+        "...HHHHHHHHHH...",
     ],
-    "left_walk2": [
+    "up": [
         "................",
-        ".....cccccc.....",
-        "....cccccccc....",
-        "..cccccccccc....",
-        ".CCCCccccccc....",
-        "..hhsssssshh....",
-        "..hssssssssh....",
-        "...seesssssh....",
-        "...ssssssssh....",
-        "....sSSSSss.....",
-        "...jjwjjwjj.....",
-        "..sjjwjjwjj.....",
-        "..sjjwwwwjj.....",
-        "...jjjwwjj......",
-        ".....pppp.......",
-        "....bbbb........",
+        ".....HHHHHH.....",
+        "....HHHHHHHH....",
+        "...HHHHHHHHHH...",
+        "...HHHHHHHHHH...",
+    ],
+    "left": [
+        "................",
+        ".....HHHHHH.....",
+        "....HHHHHHHH....",
+        "...HHHHHHHHHH...",
+        "...HHHHHHHHHH...",
     ],
 }
+
+# overlays por personagem+direcao: lista de (x, y, char) aplicados por cima
+OVERLAYS = {
+    # Velho Marés: barba gris + sobrancelhas + bengala de 2 px
+    ("velho_mares", "down"): [(5, 9, "r"), (6, 9, "r"), (9, 9, "r"), (10, 9, "r"),
+                               (6, 8, "r"), (9, 8, "r"), (5, 6, "r"), (10, 6, "r"),
+                               (13, 9, "b"), (14, 9, "b"), (14, 10, "b"), (15, 10, "b"),
+                               (14, 11, "b"), (15, 11, "b"), (14, 12, "b"), (15, 12, "b"),
+                               (14, 13, "b"), (15, 13, "b"), (14, 14, "b"), (15, 14, "b"),
+                               (14, 15, "b"), (15, 15, "b")],
+    ("velho_mares", "up"): [(14, 9, "b"), (15, 9, "b"), (14, 10, "b"), (15, 10, "b"),
+                             (14, 11, "b"), (15, 11, "b"), (14, 12, "b"), (15, 12, "b"),
+                             (14, 13, "b"), (15, 13, "b"), (14, 14, "b"), (15, 14, "b"),
+                             (14, 15, "b"), (15, 15, "b")],
+    ("velho_mares", "left"): [(4, 9, "r"), (5, 9, "r"), (3, 8, "r"), (4, 6, "r"),
+                               (12, 10, "b"), (13, 10, "b"), (12, 11, "b"), (13, 11, "b"),
+                               (12, 12, "b"), (13, 12, "b"), (12, 13, "b"), (13, 13, "b"),
+                               (12, 14, "b"), (13, 14, "b"), (12, 15, "b"), (13, 15, "b")],
+    # Menina Lia: coilhas aos saltos + lacinhos brancos
+    ("menina_lia", "down"): [(1, 6, "H"), (2, 6, "H"), (1, 7, "H"), (2, 7, "H"),
+                              (13, 6, "H"), (14, 6, "H"), (13, 7, "H"), (14, 7, "H"),
+                              (2, 5, "x"), (13, 5, "x")],
+    ("menina_lia", "up"): [(2, 6, "H"), (3, 6, "H"), (2, 7, "H"),
+                            (12, 6, "H"), (13, 6, "H"), (12, 7, "H"), (13, 7, "H")],
+    ("menina_lia", "left"): [(11, 6, "H"), (11, 7, "H"), (12, 7, "H")],
+    # Guarda Pedro:culos escuros estreitos + cinto branco
+    ("guarda_pedro", "down"): [(5, 7, "g"), (6, 7, "g"), (9, 7, "g"), (10, 7, "g"),
+                                (7, 11, "j"), (8, 11, "j"),
+                                (3, 12, "x"), (4, 12, "x"), (5, 12, "x"), (6, 12, "x"),
+                                (7, 12, "x"), (8, 12, "x"), (9, 12, "x"), (10, 12, "x"),
+                                (11, 12, "x"), (12, 12, "x")],
+    ("guarda_pedro", "up"): [(3, 12, "x"), (4, 12, "x"), (5, 12, "x"), (6, 12, "x"),
+                              (7, 12, "x"), (8, 12, "x"), (9, 12, "x"), (10, 12, "x"),
+                              (11, 12, "x"), (12, 12, "x")],
+    ("guarda_pedro", "left"): [(4, 7, "g"), (5, 7, "g"),
+                                (6, 11, "j"), (7, 11, "j"),
+                                (3, 12, "x"), (4, 12, "x"), (5, 12, "x"), (6, 12, "x"),
+                                (7, 12, "x"), (8, 12, "x"), (9, 12, "x"), (10, 12, "x")],
+}
+
+# personagens: palette override + flags
+PERSONAGENS = {
+    "heroi": {
+        "pal": {},
+        "sem_chapeu": False,
+        "vestido": False,
+    },
+    "velho_mares": {
+        "pal": {"H": hx("a8acb4"), "j": hx("8a6440"), "J": hx("5c4028"), "t": hx("a8845c"),
+                 "p": hx("3c3c46"), "P": hx("26262e"), "b": hx("4a3018"), "x": hx("d8d4c8")},
+        "sem_chapeu": True,
+        "vestido": False,
+    },
+    "menina_lia": {
+        "pal": {"H": hx("a05828"), "j": hx("e878a0"), "J": hx("c05878"), "t": hx("f4a0c0"),
+                 "d": hx("e878a0"), "D": hx("c05878"),
+                 "p": hx("f2c29a"), "P": hx("d29a72"), "b": hx("8a4a30"), "x": hx("fff4d8")},
+        "sem_chapeu": True,
+        "vestido": True,
+    },
+    "guarda_pedro": {
+        "pal": {"c": hx("4a7a48"), "C": hx("2c5430"), "h": hx("6ca068"),
+                 "j": hx("3a6a3c"), "J": hx("224826"), "t": hx("5c9460"),
+                 "p": hx("384858"), "P": hx("24303c"), "b": hx("3c3c46")},
+        "sem_chapeu": False,
+        "vestido": False,
+    },
+}
+
+def _aplica_overlay(rows, ov):
+    rows = [list(r) for r in rows]
+    for x, y, ch in ov:
+        if 0 <= y < 16 and 0 <= x < 16:
+            rows[y][x] = ch
+    return ["".join(r) for r in rows]
+
+def _vestido_rows(rows, dir_key):
+    """Troca calcas/botas por vestido evasé (linhas 14-15) + barra escura (13)."""
+    rows = list(rows)
+    rows[13] = "...DDDDDDDDDD..."
+    if dir_key == "down" or dir_key == "up":
+        rows[14] = "...dddddddddd..."
+        rows[15] = "...bb......bb..."
+    else:
+        rows[14] = "...dddddd......."
+        rows[15] = "...bb..........."
+    return rows
+
+def desenha_pessoa(char_id, dir_key, frame, pal_extra=None):
+    """Devolve a imagem 16x16 de um personagem (com contorno automatico)."""
+    cfg = PERSONAGENS[char_id]
+    pal = dict(BASE_PAL)
+    pal.update(cfg["pal"])
+    if pal_extra:
+        pal.update(pal_extra)
+    key = f"{dir_key}_{frame}"
+    rows = _T[key]
+    for _i, _r in enumerate(rows):
+        assert len(_r) == 16, f"{char_id}/{key} linha {_i}: {len(_r)} colunas (esperava 16)"
+    # sem chapeu: substitui linhas 1-4 pelo topo de cabelo (todas as frames)
+    if cfg["sem_chapeu"]:
+        topo = SEMCCHAPEU[dir_key] if dir_key in SEMCCHAPEU else SEMCCHAPEU["down"]
+        rows = topo + rows[5:]
+    ov = OVERLAYS.get((char_id, dir_key), [])
+    if ov:
+        rows = _aplica_overlay(rows, ov)
+    if cfg["vestido"]:
+        rows = _vestido_rows(rows, dir_key)
+    img = ascii_to_img(rows, pal)
+    return auto_outline(img, OUTL)
+
+def auto_outline(img, cor):
+    """Contorno escuro em todos os pixels transparentes encostados a pixels cheios."""
+    w, h = img.size
+    px = img.load()
+    edge = []
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][3] == 0:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < w and 0 <= ny < h and px[nx, ny][3] > 0:
+                        edge.append((x, y))
+                        break
+    for x, y in edge:
+        px[x, y] = cor
+    return img
 
 def check_maps(maps, w, h):
     for name, rows in maps.items():
@@ -468,20 +539,33 @@ def main():
     with open(os.path.join(ASSETS, "tiles.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=1)
 
-    check_maps(HERO, 16, 16)
+    # personagens: heroi + NPCs (folhas 48x64: linhas=dirs, cols=frames)
     dirs = ["down", "up", "left"]
     frames = ["idle", "walk1", "walk2"]
-    hero = Image.new("RGBA", (3 * T, 4 * T), (0, 0, 0, 0))
-    for r, dname in enumerate(dirs):
-        for c, fname in enumerate(frames):
-            img = ascii_to_img(HERO[f"{dname}_{fname}"], HPAL)
-            hero.paste(img, (c * T, r * T))
-    # direita = espelho da esquerda
-    for c in range(3):
-        hero.paste(mirror_h(hero.crop((c * T, 2 * T, (c + 1) * T, 3 * T))), (c * T, 3 * T))
+
+    def folha_personagem(char_id):
+        sh = Image.new("RGBA", (3 * T, 4 * T), (0, 0, 0, 0))
+        for r, dname in enumerate(dirs):
+            for c, fname in enumerate(frames):
+                sh.paste(desenha_pessoa(char_id, dname, fname), (c * T, r * T))
+        for c in range(3):  # direita = espelho da esquerda
+            sh.paste(mirror_h(sh.crop((c * T, 2 * T, (c + 1) * T, 3 * T))), (c * T, 3 * T))
+        return sh
+
+    hero = folha_personagem("heroi")
     hero.save(os.path.join(ASSETS, "hero.png"))
     with open(os.path.join(ASSETS, "hero.json"), "w", encoding="utf-8") as f:
         json.dump({"w": T, "h": T, "rows": {"down": 0, "up": 1, "left": 2, "right": 3},
+                   "cols": {"idle": 0, "walk1": 1, "walk2": 2}}, f, indent=1)
+
+    npc_ids = ["velho_mares", "menina_lia", "guarda_pedro"]
+    npcs_sheet = Image.new("RGBA", (3 * T, 4 * T * len(npc_ids)), (0, 0, 0, 0))
+    for i, cid in enumerate(npc_ids):
+        npcs_sheet.paste(folha_personagem(cid), (0, i * 4 * T))
+    npcs_sheet.save(os.path.join(ASSETS, "npcs.png"))
+    with open(os.path.join(ASSETS, "npcs.json"), "w", encoding="utf-8") as f:
+        json.dump({"w": T, "h": T, "ids": npc_ids,
+                   "rows": {"down": 0, "up": 1, "left": 2, "right": 3},
                    "cols": {"idle": 0, "walk1": 1, "walk2": 2}}, f, indent=1)
 
     make_orb().save(os.path.join(ASSETS, "orb.png"))

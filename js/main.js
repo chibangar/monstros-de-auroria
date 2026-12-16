@@ -37,7 +37,7 @@
       scene: [BootScene, TituloScene, IntroScene, MundoScene, BatalhaScene]
     };
 
-    new Phaser.Game(config);
+    window.game = new Phaser.Game(config); // exposto para testes CDP/debug
   }
 
   // Espera pela fonte pixel antes de arrancar (com timeout de seguranca).

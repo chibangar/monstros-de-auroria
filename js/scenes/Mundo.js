@@ -246,7 +246,8 @@ class MundoScene extends Phaser.Scene {
   }
 
   // -------------------------------------------------------------------
-  // NPCs (fase 4): sprites reutilizados da sheet do heroi com tinta.
+  // NPCs (fase 4): sprites proprios de npcs.png (campo "sprite"); sem
+  // sprite definido, usa a sheet do heroi com tinta (fallback).
   // O tile de cada NPC torna-se solido; falar = interagir de frente.
   // -------------------------------------------------------------------
   _construirNPCs() {
@@ -254,11 +255,19 @@ class MundoScene extends Phaser.Scene {
     for (const n of lista) {
       if (!this.dentro(n.x, n.y)) continue;
       this.solido[n.y][n.x] = true; // NPC bloqueia a passagem
-      const linha = (AUR.HeroInfo && AUR.HeroInfo.linhasDir[n.dir]) || 0;
-      const sp = this.add.sprite(n.x * 16, n.y * 16, "hero", "hero_" + linha + "_0");
+      let sp;
+      if (n.sprite && AUR.NpcInfo && AUR.NpcInfo.rows[n.dir] !== undefined) {
+        // sprite proprio: folha do personagem na sheet npcs.png
+        const linhaNpc = AUR.NpcInfo.rows[n.dir];
+        sp = this.add.sprite(n.x * 16, n.y * 16, "npcs", "npc_" + n.sprite + "_" + linhaNpc + "_0");
+      } else {
+        // fallback: sheet do heroi com tinta
+        const linha = (AUR.HeroInfo && AUR.HeroInfo.linhasDir[n.dir]) || 0;
+        sp = this.add.sprite(n.x * 16, n.y * 16, "hero", "hero_" + linha + "_0");
+        if (n.cor !== undefined) sp.setTint(n.cor);
+      }
       sp.setOrigin(0, 0);
       sp.setDepth(9);
-      if (n.cor !== undefined) sp.setTint(n.cor);
       // Nome por cima da cabeca (camada do mundo, por baixo da UI)
       this.add.text(n.x * 16 + 8, n.y * 16 - 3, n.nome, {
         fontFamily: '"PressStart2P", monospace',

@@ -20,6 +20,10 @@ class BootScene extends Phaser.Scene {
     this.load.image("hero", "assets/hero.png");
     this.load.json("herojson", "assets/hero.json");
 
+    // ---- NPCs (1 folha 48x64 por personagem, empilhadas em npcs.png) ----
+    this.load.image("npcs", "assets/npcs.png");
+    this.load.json("npcsjson", "assets/npcs.json");
+
     // ---- Monstros: manifest + sprites frente/verso das 12 especies ----
     this.load.json("manifesto", "assets/monsters/manifest.json");
     for (const id of AUR.IDS_Especies) {
@@ -75,6 +79,23 @@ class BootScene extends Phaser.Scene {
     }
     // Guardo metadados globais para as cenas usarem (evita reparse)
     AUR.HeroInfo = { linhasDir: linhasDir, cols: cols };
+
+    // Frames dos NPCs: npcs.png empilha uma folha 48x64 por personagem
+    // (mesma grelha 4 linhas x 3 colunas do heroi). Frames "npc_<id>_<r>_<c>".
+    const npcMeta = this.cache.json.get("npcsjson");
+    const texNpcs = this.textures.get("npcs");
+    if (npcMeta && texNpcs && texNpcs.frameTotal === 1) {
+      const npcRows = npcMeta.rows || { down: 0, up: 1, left: 2, right: 3 };
+      const npcCols = npcMeta.cols || { idle: 0, walk1: 1, walk2: 2 };
+      npcMeta.ids.forEach((id, i) => {
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 3; c++) {
+            texNpcs.add("npc_" + id + "_" + r + "_" + c, 0, c * 16, i * 64 + r * 16, 16, 16);
+          }
+        }
+      });
+      AUR.NpcInfo = { ids: npcMeta.ids, rows: npcRows, cols: npcCols };
+    }
 
     // Frames do tileset (8 colunas por linha). Usados como sprites
     // individuais: agua animada do Titulo e dos mapas (cena Mundo).

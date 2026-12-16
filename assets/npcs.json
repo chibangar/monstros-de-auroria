@@ -1,0 +1,20 @@
+{
+ "w": 16,
+ "h": 16,
+ "ids": [
+  "velho_mares",
+  "menina_lia",
+  "guarda_pedro"
+ ],
+ "rows": {
+  "down": 0,
+  "up": 1,
+  "left": 2,
+  "right": 3
+ },
+ "cols": {
+  "idle": 0,
+  "walk1": 1,
+  "walk2": 2
+ }
+}

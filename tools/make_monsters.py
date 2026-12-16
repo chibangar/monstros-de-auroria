@@ -158,8 +158,8 @@ def desenha(sp, view):
     estilo = sp.get("estilo", "feliz")
 
     if sp["id"] == "fagulha":  # raposito de fogo
-        # cauda de chama à direita (por tras)
-        chama(cv, cx + 10, cy + 2, 1.15)
+        # cauda de chama grande à direita (por tras)
+        chama(cv, cx + 10, cy + 2, 1.35)
         cv.ellipse(cx + 8.5, cy + 6, 3.2, 2.4, l, rim=shade(l, 0.75))  # penacho claro
         # corpo
         cv.ellipse(cx, cy + 6, 6.2, 5.2, b, rim=shade(b, 0.72))
@@ -196,12 +196,12 @@ def desenha(sp, view):
         cv.ellipse(cx + 4, cy + 12, 2.6, 2.2, shade(b, 0.8))
         cv.ellipse(cx - 7.2, cy + 5, 2.2, 3.2, shade(b, 0.88))
         cv.ellipse(cx + 7.2, cy + 5, 2.2, 3.2, shade(b, 0.88))
-        # juba de chamas à volta da cabeca
+        # juba de chamas à volta da cabeca (volumosa)
         for ang in range(0, 360, 30):
             a = math.radians(ang)
-            jx = cx + math.cos(a) * 8.6
-            jy = (cy - 5) + math.sin(a) * 7.6
-            chama(cv, jx, jy, 0.55)
+            jx = cx + math.cos(a) * 9.2
+            jy = (cy - 5) + math.sin(a) * 8.2
+            chama(cv, jx, jy, 0.7)
         # cabeca
         cv.ellipse(cx, cy - 5, 6.4, 5.6, b, rim=shade(b, 0.7))
         cv.ellipse(cx, cy - 2.2, 3.2, 2.3, l)
@@ -234,30 +234,31 @@ def desenha(sp, view):
         else:
             cv.ellipse(cx, cy - 6, 3.4, 2.4, shade(b, 0.9))
 
-    elif sp["id"] == "caracaua":  # tartaruga de casco espinhado
-        # pernas e cauda
-        cv.ellipse(cx - 5.5, cy + 10, 2.2, 2.0, b, rim=shade(b, 0.7))
-        cv.ellipse(cx + 5.5, cy + 10, 2.2, 2.0, b, rim=shade(b, 0.7))
-        cv.ellipse(cx + 9.5, cy + 6, 2.0, 1.5, b, rim=shade(b, 0.7))
-        # casco
-        cv.ellipse(cx, cy + 4, 9.6, 6.8, sp["C"], rim=shade(sp["C"], 0.6))
-        cv.ellipse(cx, cy + 3, 8.6, 5.8, sp["c"])
-        # placas do casco
-        cv.line(cx - 5, cy - 1, cx - 5, cy + 7, sp["C"], 1)
-        cv.line(cx + 5, cy - 1, cx + 5, cy + 7, sp["C"], 1)
-        cv.line(cx - 8, cy + 3, cx + 8, cy + 3, sp["C"], 1)
-        cv.ellipse(cx - 2.5, cy + 0.5, 1.6, 1.2, shade(sp["c"], 1.12))
-        cv.ellipse(cx + 2.5, cy + 5.5, 1.6, 1.2, shade(sp["c"], 1.12))
-        # espinhos do casco
-        for ex in (-7, -2, 3, 7):
-            cv.tri(cx + ex - 1, cy - 3, cx + ex + 1, cy - 3, cx + ex, cy - 5.5, sp["C"])
-        # cabeca ligada ao casco (nao flutua)
-        cv.ellipse(cx - 8, cy - 1.5, 4.8, 4.2, b, rim=shade(b, 0.7))
-        cv.ellipse(cx - 5, cy + 0.5, 2.8, 2.4, shade(b, 0.9))  # pescoco
+    elif sp["id"] == "caracaua":  # tartaruga de casco espinhado (v3: casco com placas, cabeca grande expressiva)
+        # pernas e cauda (com garras)
+        for lx in (-5.5, 5.5):
+            cv.ellipse(cx + lx, cy + 10, 2.4, 2.2, b, rim=shade(b, 0.65))
+            cv.tri(cx + lx - 1.6, cy + 12.4, cx + lx + 1.6, cy + 12.4, cx + lx, cy + 14.2, shade(b, 0.6))
+        cv.ellipse(cx + 9.5, cy + 6, 2.2, 1.6, b, rim=shade(b, 0.65))
+        # casco: domo com bordo escuro e parte de cima clara
+        cv.ellipse(cx, cy + 4, 10.0, 7.2, shade(sp["C"], 0.55))
+        cv.ellipse(cx, cy + 3.4, 9.0, 6.2, sp["C"])
+        cv.ellipse(cx, cy + 2.6, 7.8, 5.0, shade(sp["c"], 1.05))
+        # placas hexagonais ao centro
+        for px_, py_ in ((-4.2, 1.5), (0, 3.4), (4.2, 1.5)):
+            cv.ellipse(cx + px_, cy + py_, 2.6, 2.2, shade(sp["c"], 0.9), rim=shade(sp["C"], 0.6))
+        cv.ellipse(cx - 1.5, cy - 0.5, 1.4, 1.0, shade(sp["c"], 1.2))  # brilho
+        # espinhos na borda do casco
+        for ex in (-7, -2.5, 2.5, 7):
+            cv.tri(cx + ex - 1.2, cy - 2.5, cx + ex + 1.2, cy - 2.5, cx + ex, cy - 5.5, shade(sp["C"], 0.75))
+        # cabeca grande ligada ao casco (nao flutua)
+        cv.ellipse(cx - 8.6, cy - 2.0, 5.6, 5.0, b, rim=shade(b, 0.65))
+        cv.ellipse(cx - 5.2, cy + 0.5, 3.0, 2.6, shade(b, 0.9))  # pescoco
         if not back:
-            face(cv, cx - 8.5, cy - 2, 0.75, "feliz")
+            face(cv, cx - 9.0, cy - 2.6, 0.85, "sorriso_grande")
+            cv.ellipse(cx - 6.2, cy - 0.8, 0.9, 0.6, hx("f0a0b0"))  # bochecha
         else:
-            cv.line(cx - 10.5, cy - 1.5, cx - 6.5, cy - 1.5, shade(b, 0.8), 1)
+            cv.line(cx - 11.0, cy - 2.0, cx - 6.6, cy - 2.0, shade(b, 0.75), 1)
 
     elif sp["id"] == "folhito":  # rebento de folha
         # broto na cabeca
@@ -341,8 +342,8 @@ def desenha(sp, view):
             cv.ellipse(cx + sgn * 6.5, cy + 3, 2.4, 3.8, sp["G"])
         # abdomen afilado com faixas
         cv.ellipse(cx, cy + 6, 5.4, 6.2, b, rim=shade(b, 0.7))
-        cv.ellipse(cx, cy + 3.5, 5.0, 1.4, sp["s"])
-        cv.ellipse(cx, cy + 7.5, 4.2, 1.3, sp["s"])
+        cv.ellipse(cx, cy + 3.5, 5.0, 1.8, sp["s"])
+        cv.ellipse(cx, cy + 7.5, 4.2, 1.7, sp["s"])
         cv.tri(cx - 1.6, cy + 11.5, cx + 1.6, cy + 11.5, cx, cy + 15, sp["s"])  # ferrao
         # torax
         cv.ellipse(cx, cy - 1, 4.6, 3.8, shade(b, 0.92), rim=shade(b, 0.7))
@@ -357,38 +358,44 @@ def desenha(sp, view):
         else:
             cv.line(cx - 2, cy - 9, cx + 2, cy - 9, shade(b, 0.8), 1)
 
-    elif sp["id"] == "rochoso":  # golem de pedra
-        # corpo de rochedo
-        cv.ellipse(cx, cy + 5, 9.0, 7.4, b, rim=shade(b, 0.65))
-        cv.ellipse(cx, cy + 6, 5.0, 4.2, l)  # placa do peito
-        # rachas
-        cv.line(cx - 6, cy + 2, cx - 4, cy + 6, sp["r"], 1)
-        cv.line(cx - 4, cy + 6, cx - 5.5, cy + 9, sp["r"], 1)
-        cv.line(cx + 5, cy + 3, cx + 6.5, cy + 7, sp["r"], 1)
-        cv.line(cx + 1, cy + 9, cx + 3, cy + 11, sp["r"], 1)
-        # bracos com punhos
-        cv.ellipse(cx - 10, cy + 3, 3.0, 4.2, shade(b, 0.85), rim=shade(b, 0.6))
-        cv.ellipse(cx + 10, cy + 3, 3.0, 4.2, shade(b, 0.85), rim=shade(b, 0.6))
+    elif sp["id"] == "rochoso":  # golem de pedra (v3: contraste alto, cara marcada)
+        # corpo de rocha clara com sombras
+        cv.ellipse(cx, cy + 5, 9.0, 7.4, shade(b, 1.15), rim=shade(b, 0.5))
+        cv.ellipse(cx, cy + 6, 5.0, 4.2, shade(l, 1.05))  # placa do peito
+        # rachas grossas e escuras
+        cv.line(cx - 6, cy + 2, cx - 4, cy + 6, sp["r"], 2)
+        cv.line(cx - 4, cy + 6, cx - 5.5, cy + 9, sp["r"], 2)
+        cv.line(cx + 5, cy + 3, cx + 6.5, cy + 7, sp["r"], 2)
+        cv.line(cx + 1, cy + 9, cx + 3, cy + 11, sp["r"], 2)
+        # bracos com punhos e dedos marcados
+        cv.ellipse(cx - 10, cy + 3, 3.0, 4.2, shade(b, 1.0), rim=shade(b, 0.5))
+        cv.ellipse(cx + 10, cy + 3, 3.0, 4.2, shade(b, 1.0), rim=shade(b, 0.5))
+        cv.line(cx - 11.4, cy + 4.5, cx - 8.6, cy + 4.5, sp["r"], 1)
+        cv.line(cx + 8.6, cy + 4.5, cx + 11.4, cy + 4.5, sp["r"], 1)
         # pernas
         cv.rect(cx - 5, cy + 11, cx - 2, cy + 14, shade(b, 0.75))
         cv.rect(cx + 2, cy + 11, cx + 5, cy + 14, shade(b, 0.75))
         # cabeca bloco
-        cv.ellipse(cx, cy - 6, 6.4, 5.4, shade(b, 1.06), rim=shade(b, 0.65))
+        cv.ellipse(cx, cy - 6, 6.4, 5.4, shade(b, 1.2), rim=shade(b, 0.5))
         cv.line(cx - 3, cy - 10, cx + 1, cy - 9, sp["r"], 1)
         if not back:
             face(cv, cx, cy - 6, 0.95, "zangado", sclera=hx("f8d040"), pup=hx("201408"))
-            cv.line(cx - 2.5, cy - 1.5, cx + 2.5, cy - 1.5, sp["r"], 1)
+            # boca de rocha com dentes
+            cv.line(cx - 2.5, cy - 1.2, cx + 2.5, cy - 1.2, sp["r"], 1)
+            cv.set(cx - 1.5, cy - 0.3, sp["r"])
+            cv.set(cx + 0.5, cy - 0.3, sp["r"])
+            cv.set(cx + 2.0, cy - 0.5, sp["r"])
         else:
             cv.line(cx - 3, cy - 7, cx + 3, cy - 7, shade(b, 0.8), 1)
             cv.line(cx - 2, cy - 4, cx + 2, cy - 4, shade(b, 0.8), 1)
 
-    elif sp["id"] == "rochedor":  # golem de cristal
-        cv.ellipse(cx, cy + 5, 9.0, 7.4, b, rim=shade(b, 0.65))
-        cv.ellipse(cx, cy + 6, 5.0, 4.2, l)
-        cv.line(cx - 6, cy + 2, cx - 4, cy + 6, sp["r"], 1)
-        cv.line(cx + 5, cy + 3, cx + 6.5, cy + 7, sp["r"], 1)
-        cv.ellipse(cx - 10, cy + 3, 3.0, 4.2, shade(b, 0.85), rim=shade(b, 0.6))
-        cv.ellipse(cx + 10, cy + 3, 3.0, 4.2, shade(b, 0.85), rim=shade(b, 0.6))
+    elif sp["id"] == "rochedor":  # golem de cristal (v3: contraste alto + cristais vivos)
+        cv.ellipse(cx, cy + 5, 9.0, 7.4, shade(b, 1.15), rim=shade(b, 0.5))
+        cv.ellipse(cx, cy + 6, 5.0, 4.2, shade(l, 1.05))
+        cv.line(cx - 6, cy + 2, cx - 4, cy + 6, sp["r"], 2)
+        cv.line(cx + 5, cy + 3, cx + 6.5, cy + 7, sp["r"], 2)
+        cv.ellipse(cx - 10, cy + 3, 3.0, 4.2, shade(b, 1.0), rim=shade(b, 0.5))
+        cv.ellipse(cx + 10, cy + 3, 3.0, 4.2, shade(b, 1.0), rim=shade(b, 0.5))
         cv.rect(cx - 5, cy + 11, cx - 2, cy + 14, shade(b, 0.75))
         cv.rect(cx + 2, cy + 11, cx + 5, cy + 14, shade(b, 0.75))
         # cristais nosombros e cabeca
@@ -396,35 +403,41 @@ def desenha(sp, view):
         cristal(cv, cx + 8.5, cy - 1, 6, 2.2, sp["y"], sp["Y"])
         cristal(cv, cx - 4, cy - 10, 5, 1.8, sp["y"], sp["Y"])
         cristal(cv, cx + 4, cy - 10, 5, 1.8, sp["y"], sp["Y"])
-        cv.ellipse(cx, cy - 6, 6.4, 5.4, shade(b, 1.06), rim=shade(b, 0.65))
+        cv.ellipse(cx, cy - 6, 6.4, 5.4, shade(b, 1.2), rim=shade(b, 0.5))
         if not back:
             face(cv, cx, cy - 6, 0.95, "zangado", sclera=hx("f8d040"), pup=hx("201408"))
+            cv.line(cx - 2.5, cy - 1.2, cx + 2.5, cy - 1.2, sp["r"], 1)
         else:
             cv.line(cx - 3, cy - 7, cx + 3, cy - 7, shade(b, 0.8), 1)
 
-    elif sp["id"] == "ventinho":  # passaro ventinho
-        # cauda
-        for i, sgn in enumerate((-1, 0, 1)):
-            cv.ellipse(cx + sgn * 2.5, cy + 11.5, 1.4, 2.6, sp["s"])
-        # asas abertas
-        for sgn in (-1, 1):
-            cv.ellipse(cx + sgn * 8, cy + 3, 4.4, 2.8, b, rim=shade(b, 0.7))
-            cv.line(cx + sgn * 5, cy + 2, cx + sgn * 10, cy + 2, sp["s"], 1)
-            cv.line(cx + sgn * 5.5, cy + 4, cx + sgn * 9.5, cy + 4, sp["s"], 1)
+    elif sp["id"] == "ventinho":  # passaro alegre (v3: pose dinamica, asa de cima e de baixo)
+        # cauda curta para tras (2 penas)
+        cv.ellipse(cx + 6.5, cy + 10.0, 3.2, 1.7, sp["s"])
+        cv.ellipse(cx + 8.2, cy + 11.8, 2.3, 1.3, shade(sp["s"], 0.85))
         # corpo
-        cv.ellipse(cx, cy + 5, 6.0, 5.8, b, rim=shade(b, 0.7))
+        cv.ellipse(cx, cy + 5, 6.0, 5.8, b, rim=shade(b, 0.68))
         cv.ellipse(cx, cy + 6.5, 3.6, 3.6, l)
-        # crista em leque
+        # asa de CIMA (esquerda, levantada) com ponta clara
+        cv.ellipse(cx - 6.8, cy - 1.0, 4.8, 2.4, b, rim=shade(b, 0.62))
+        cv.ellipse(cx - 9.0, cy - 2.4, 2.6, 1.5, shade(b, 1.15))
+        cv.line(cx - 4.2, cy - 0.6, cx - 9.2, cy - 2.0, sp["s"], 1)
+        # asa de BAIXO (direita, abaixada)
+        cv.ellipse(cx + 6.8, cy + 7.2, 4.4, 2.2, shade(b, 0.92), rim=shade(b, 0.62))
+        cv.ellipse(cx + 8.8, cy + 8.6, 2.4, 1.4, shade(b, 1.08))
+        cv.line(cx + 4.2, cy + 6.8, cx + 9.2, cy + 8.2, sp["s"], 1)
+        # crista em leque (3 penas)
         for i, sgn in enumerate((-1, 0, 1)):
-            cv.ellipse(cx + sgn * 2.6, cy - 12 + abs(sgn), 1.3, 2.6, sp["c"] if i == 1 else b)
+            cv.ellipse(cx + sgn * 2.5, cy - 12.2 + abs(sgn) * 1.2, 1.3, 2.8, sp["c"] if i == 1 else b)
         # cabeca
-        cv.ellipse(cx, cy - 5.5, 5.8, 5.2, b, rim=shade(b, 0.7))
+        cv.ellipse(cx, cy - 5.5, 5.8, 5.2, b, rim=shade(b, 0.68))
         # bico
-        cv.tri(cx - 1.6, cy - 3.5, cx + 1.6, cy - 3.5, cx, cy - 1.2, sp["o"])
+        cv.tri(cx - 1.7, cy - 3.6, cx + 1.7, cy - 3.6, cx, cy - 1.0, sp["o"])
         if not back:
-            face(cv, cx, cy - 6.5, 0.9, "feliz")
+            face(cv, cx, cy - 6.4, 0.9, "feliz")
+            cv.ellipse(cx - 3.8, cy - 3.4, 1.0, 0.7, hx("f8b8c0"))  # bochecha
+            cv.ellipse(cx + 3.8, cy - 3.4, 1.0, 0.7, hx("f8b8c0"))
         else:
-            cv.ellipse(cx, cy - 6, 2.8, 2.2, shade(b, 0.9))
+            cv.ellipse(cx, cy - 6.0, 2.8, 2.2, shade(b, 0.9))
         # pezas
         cv.line(cx - 2, cy + 10.5, cx - 2, cy + 12.5, sp["o"], 1)
         cv.line(cx + 2, cy + 10.5, cx + 2, cy + 12.5, sp["o"], 1)
@@ -442,6 +455,9 @@ def desenha(sp, view):
         # corpo
         cv.ellipse(cx, cy + 5, 6.2, 6.2, b, rim=shade(b, 0.68))
         cv.ellipse(cx, cy + 6.5, 3.4, 3.8, l)
+        # V branco no peito (distintivo vs ventinho)
+        cv.line(cx - 2.6, cy + 3.2, cx, cy + 6.4, sp["l"], 1)
+        cv.line(cx + 2.6, cy + 3.2, cx, cy + 6.4, sp["l"], 1)
         # crista varrida para tras
         for sgn in (-1, 1):
             cv.tri(cx + sgn * 1, cy - 10, cx + sgn * 6, cy - 13.5, cx + sgn * 2.5, cy - 8.5, sp["s"])
@@ -473,7 +489,7 @@ P = {
     "zumbinho":  dict(b=hx("f8c820"), s=hx("383018"), l=hx("f8e898"), g=hx("cdeef8"), G=hx("a8d8ec"), v=None, V=None, c=None, o=None, r=None, y=None, Y=None, n=None, estilo="feliz"),
     "vespaio":   dict(b=hx("f0a018"), s=hx("2c2410"), l=hx("f8d878"), g=hx("e4ccf4"), G=hx("c8a8e0"), v=None, V=None, c=None, o=None, r=None, y=None, Y=None, n=None, estilo="zangado"),
     "rochoso":   dict(b=hx("98989e"), s=hx("6c6c74"), l=hx("c0c0c6"), g=None, G=None, v=None, V=None, c=None, o=None, r=hx("48484e"), y=None, Y=None, n=None, estilo="zangado"),
-    "rochedor":  dict(b=hx("88909c"), s=hx("5c6470"), l=hx("b0b8c4"), g=None, G=None, v=None, V=None, c=None, o=None, r=hx("404854"), y=hx("68d8e8"), Y=hx("b8f0f8"), n=None, estilo="zangado"),
+    "rochedor":  dict(b=hx("88909c"), s=hx("5c6470"), l=hx("b0b8c4"), g=None, G=None, v=None, V=None, c=None, o=None, r=hx("404854"), y=hx("7ce8f8"), Y=hx("d8faff"), n=None, estilo="zangado"),
     "ventinho":  dict(b=hx("78b8e8"), s=hx("5090c8"), l=hx("f0f8ff"), g=None, G=None, v=None, V=None, c=hx("4888c0"), o=hx("f8a830"), r=None, y=None, Y=None, n=None, estilo="feliz"),
     "tempesta":  dict(b=hx("4c6ca4"), s=hx("32497c"), l=hx("e4eaf6"), g=None, G=None, v=None, V=None, c=None, o=hx("f8c040"), r=None, y=None, Y=None, n=None, estilo="zangado"),
 }
