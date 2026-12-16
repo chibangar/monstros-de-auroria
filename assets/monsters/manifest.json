@@ -1,0 +1,50 @@
+[
+ {
+  "id": "fagulha",
+  "tipo": "fogo"
+ },
+ {
+  "id": "brasio",
+  "tipo": "fogo"
+ },
+ {
+  "id": "aquari",
+  "tipo": "agua"
+ },
+ {
+  "id": "caracaua",
+  "tipo": "agua"
+ },
+ {
+  "id": "folhito",
+  "tipo": "planta"
+ },
+ {
+  "id": "tronqueira",
+  "tipo": "planta"
+ },
+ {
+  "id": "zumbinho",
+  "tipo": "inseto"
+ },
+ {
+  "id": "vespaio",
+  "tipo": "inseto"
+ },
+ {
+  "id": "rochoso",
+  "tipo": "pedra"
+ },
+ {
+  "id": "rochedor",
+  "tipo": "pedra"
+ },
+ {
+  "id": "ventinho",
+  "tipo": "voador"
+ },
+ {
+  "id": "tempesta",
+  "tipo": "voador"
+ }
+]

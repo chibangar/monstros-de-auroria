@@ -1,0 +1,50 @@
+Vais planear (AINDA NAO escrevas codigo) a construcao de um jogo web completo nesta pasta. Le primeiro os ficheiros existentes (assets/, lib/, tools/*.py, assets/tiles.json, assets/hero.json, assets/monsters/manifest.json) para confirmares os caminhos e formatos.
+
+## Objetivo
+RPG top-down original inspirado em Pokemon (domesticacao de monstros), com apresentacao HD-2D (estilo Octopath Traveler: pixel-art 16-bit + efeitos modernos: brilho/glow em fontes de luz, particulas, ciclo dia/noite, agua animada, efeitos de camara), inspirado na regiao Hoenn (geracao Esmeralda). O jogo corre no browser com Phaser 3.80 (ja descarregado em lib/phaser.min.js), 100% em portugues de Portugal, com nomes e arte originais (nao usar nenhum asset ou nome da Nintendo; tudo o que esta em assets/ e original e gerado por codigo).
+
+## Assets existentes (usar estes caminhos; NAO os regenerar)
+- lib/phaser.min.js — Phaser 3.80.1 local (sem CDN, sem internet).
+- assets/tiles.png + assets/tiles.json — tileset 16x16, 8 colunas por linha. Tiles: grass_a, grass_b, tallgrass (relva de encontros), path, water_0, water_1 (agua animada, 2 frames), tree, rock, flower_r, flower_y, sign, fence, wall, roof, door, window, sand, water_edge. O JSON traz indice e flag "solid" de cada tile.
+- assets/hero.png + assets/hero.json — sprite do jogador, frames 16x16: linhas = direcao (down=0, up=1, left=2, right=3), colunas = animacao (idle=0, walk1=1, walk2=2).
+- assets/monsters/ — 12 criaturas originais 32x32, cada uma com <id>_front.png (de frente, para o inimigo) e <id>_back.png (de costas, para o monstro do jogador em batalha): fagulha (fogo), brasio (fogo), aquari (agua), caracaua (agua), folhito (planta), tronqueira (planta), zumbinho (inseto), vespaio (inseto), rochoso (pedra), rochedor (pedra), ventinho (voador), tempesta (voador). manifest.json lista ids e tipos.
+- assets/orb.png (esfera de captura 16x16), assets/potion.png (pocao 16x16).
+- assets/sfx/*.wav — blip, select, cancel, encounter, hit, hit_crit, hit_weak, faint, throw, shake, captured, escaped, victory, levelup, heal, step, splash.
+- assets/music/*.wav — 4 musicas em loop: vila (vila), estrada (estrada/route), batalha (batalhas selvagens), boss (batalha do rival).
+- assets/fonts/PressStart2P-Regular.ttf — fonte pixel (licenca OFL). Carregar via CSS @font-face e usar nos textos do Phaser.
+
+## Escopo do jogo (v1 — fatia vertical completa e polida)
+1. Ecra de titulo: nome do jogo "Monstros de Auroria", fundo animado, "Press Start"; se existir grava, opcao "Continuar".
+2. Intro curta: no lab de Vila Corala, o Prof. Teia da ao jogador um dos 3 iniciais: fagulha (fogo), folhito (planta), aquari (agua), com pequena cena de escolha.
+3. Mundo com 2 mapas ligados:
+   - Vila Corala: vila costeira pequena estilo Hoenn (casa do jogador, lab, loja, centro de cura, placas, cercas, flores, agua/praia na borda). Predios entraveis com interiores simples: loja (comprar pocoes/esferas com "moedas"), centro de cura (cura a equipa). NPCs com dialogo.
+   - Estrada Verde: estrada a norte da vila com manchas de tallgrass (encontros aleatorios), arvores, rochas, praia/agua na borda. No fim da estrada: batalha contra a rival Rita (2 monstros; musica boss.wav). Ecra final "Continua..." ao vencer.
+4. Movimento: 4 direcoes, colisao com tiles solidos, animacao de caminhada (idle -> walk1 -> walk2 em ciclo), camara com lerp suave limitada aos limites do mapa. Segurar Shift = correr (opcional).
+5. Encontros aleatorios na relva alta (~10% por passo) com transicao (flash + encounter.wav) e tabelas de encontro por zona (estrada: zumbinho, vespaio, ventinho, rochoso, tempesta; raros: folhito, aquari; vila: sem encontros).
+6. Batalha por turnos (monstro ativo do jogador vs selvagem/rival):
+   - Menu: Lutar / Mochila / Esfera / Fugir.
+   - Cada especie: stats base (PS, Ataque, Defesa, Velocidade), 4 golpes (tipo, potencia, precisao, PP), tabela de eficacia de tipos (fogo > planta/inseto; agua > fogo/pedra; planta > agua/pedra; pedra > fogo/voador/inseto; voador > inseto/planta; inseto > planta; sem eletrico na v1).
+   - Formula de dano simplificada com STAB, eficacia de tipo e variacia +-10%; quem tem mais Velocidade age primeiro.
+   - Captura: lancar esfera com animacao de arco; probabilidade consoante HP restante; 3 chacoalhadas (shake.wav) e desfecho captured/escaped; monstro capturado vai para a equipa (max 6; se cheia, mensagem de despedida).
+   - Vitoria: experiencia, subida de nivel com aumento de stats (levelup.wav). Derrota: "apagao", acordar em casa com a equipa curada.
+   - Apresentacao de batalha: fundo com parallax, sprites com bob idle, avanco + flash + screen shake nos ataques, fagulhas de impacto, barras de HP com transicao de cor suave (verde -> amarelo -> vermelho).
+7. Menu (Z/ESC abre): Monstros (equipa: PS, nivel, tipo, XP), Mochila (pocoes/esferas, com uso), Moedas, Guardar, Opcoes (volumes musica/efeitos), Fechar.
+8. Grava/carrega via localStorage (auto-guardar depois de batalha/cura/compra + guardar manual no menu).
+9. Apresentacao HD-2D (essencial — e o cartaz do jogo):
+   - Ciclo dia/noite (~4 minutos por ciclo): tinta/overlay de cor no mundo + janelas e luzes a acender com glow ao anoitecer (FX glow do Phaser ou sprites aditivos).
+   - Partículas: folhas a cair de dia, vagalumes à noite, brilho na agua, poeira ao correr, relva a abanar quando o jogador passa.
+   - Agua animada (troca water_0/water_1 a cada ~400 ms).
+   - Camara: lerp suave; zoom subtil em dialogos; screen shake em golpes criticos.
+   - UI com a fonte pixel, caixas de texto com moldura, dialogos maquina de escrever com som blip por caractere.
+10. Controlos: setas/WASD mover; Z/Enter/Espaco confirmar/interagir; X/ESC menu/voltar. So teclado na v1.
+
+## Requisitos tecnicos
+- index.html na raiz carrega lib/phaser.min.js e os ficheiros js/ com <script> simples (sem bundler, sem ES modules, sem CDN). O jogo tem de funcionar quando a pasta for servida por HTTP (python -m http.server ou GitHub Pages).
+- Codigo organizado em js/ (ex.: js/data.js com especies, golpes, tabela de tipos, mapas como arrays de strings, dialogos, tabelas de encontros; js/scenes/*.js para Boot, Titulo, Mundo, Batalha, etc.). Propoe a estrutura no plano.
+- Mapas definidos como arrays de strings com mapeamento caractere -> tile + colisao.
+- Resolucao interna fixa (ex.: 480x270 ou 640x360) com Phaser Scale.FIT + pixelArt:true + roundPixels, para os pixeis ficarem nítidos em qualquer tamanho de janela.
+- Todo o texto em portugues de Portugal. Nomes originais (nunca "Pokemon" nem nomes de criaturas da Nintendo).
+- Performance: pooling de partículas, sem recriar texturas por frame.
+
+## Entregável
+Um plano de implementacao passo a passo: ficheiros a criar, ordem, o que cada passo faz, e como testar cada passo localmente (python -m http.server). O plano tem de garantir que o jogo e jogavel do titulo ao fim da estrada (escolha de inicial, vila, encontros, batalhas, captura, rival, ecra final). Apresenta so o plano.

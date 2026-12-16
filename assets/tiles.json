@@ -1,0 +1,97 @@
+{
+ "tile": 16,
+ "cols": 8,
+ "rows": 3,
+ "names": [
+  {
+   "name": "grass_a",
+   "index": 0,
+   "solid": false
+  },
+  {
+   "name": "grass_b",
+   "index": 1,
+   "solid": false
+  },
+  {
+   "name": "tallgrass",
+   "index": 2,
+   "solid": false
+  },
+  {
+   "name": "path",
+   "index": 3,
+   "solid": false
+  },
+  {
+   "name": "water_0",
+   "index": 4,
+   "solid": true
+  },
+  {
+   "name": "water_1",
+   "index": 5,
+   "solid": true
+  },
+  {
+   "name": "tree",
+   "index": 6,
+   "solid": true
+  },
+  {
+   "name": "rock",
+   "index": 7,
+   "solid": true
+  },
+  {
+   "name": "flower_r",
+   "index": 8,
+   "solid": false
+  },
+  {
+   "name": "flower_y",
+   "index": 9,
+   "solid": false
+  },
+  {
+   "name": "sign",
+   "index": 10,
+   "solid": true
+  },
+  {
+   "name": "fence",
+   "index": 11,
+   "solid": true
+  },
+  {
+   "name": "wall",
+   "index": 12,
+   "solid": true
+  },
+  {
+   "name": "roof",
+   "index": 13,
+   "solid": true
+  },
+  {
+   "name": "door",
+   "index": 14,
+   "solid": true
+  },
+  {
+   "name": "window",
+   "index": 15,
+   "solid": true
+  },
+  {
+   "name": "sand",
+   "index": 16,
+   "solid": false
+  },
+  {
+   "name": "water_edge",
+   "index": 17,
+   "solid": true
+  }
+ ]
+}
