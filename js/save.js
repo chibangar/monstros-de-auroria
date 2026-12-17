@@ -15,9 +15,9 @@
       versao: 1,
       jogador: { mapa: "vila", x: sp.x, y: sp.y, dir: "down" },
       equipa: [],                                   // [{id, nivel, xp, hp, psMax, atq, def, vel, golpes:[{pp,ppMax}]}]
-      mochila: { pocoes: 3, esferas: 5 },
+      mochila: { pocoes: 3, esferas: 5, frutas: 0 },
       moedas: 500,
-      flags: { inicial: null, ritaDerrotada: false, introVista: false },
+      flags: { inicial: null, ritaDerrotada: false, introVista: false, frutais: {} },
       opcoes: { volMusica: 0.7, volSfx: 0.8 },
       hora: 0.30                                    // 0..1 do ciclo dia/noite
     };

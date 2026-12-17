@@ -239,13 +239,23 @@ AUR.LOJA = [
 //   w = water_0   e = water_edge  t = tree      r = rock
 //   f = flower_r  y = flower_y   s = sign       c = fence
 //   W = wall      R = roof      D = door        u = window   d = sand
+//   F = frutal (arvore de fruta doce: colhe-se com Z, rebenta com o tempo)
 // ---------------------------------------------------------------------
 AUR.CARACTERES = {
   ".": "grass_a", ",": "grass_b", "T": "tallgrass", "p": "path",
   "w": "water_0", "e": "water_edge", "t": "tree", "r": "rock",
   "f": "flower_r", "y": "flower_y", "s": "sign", "c": "fence",
-  "W": "wall", "R": "roof", "D": "door", "u": "window", "d": "sand"
+  "W": "wall", "R": "roof", "D": "door", "u": "window", "d": "sand",
+  "F": "frutal"
 };
+
+// ---------------------------------------------------------------------
+// Frutas (colheita): os tiles "F" dos mapas dao Fruta Doce ao interagir
+// (Z). A arvore fica vazia e volta a dar fruta ao fim de FRUTA_REGEN_MS
+// (horario de cada colheita guardado em Estado.flags.frutais).
+// ---------------------------------------------------------------------
+AUR.FRUTA_NOME = "Fruta Doce";
+AUR.FRUTA_REGEN_MS = 90 * 1000; // 90 segundos ate a arvore rebentar de novo
 
 // Ler indices/solidez a partir do tilesjson (chamado em runtime, com cache)
 AUR.indicesPorNome = function (json) {
@@ -313,7 +323,11 @@ AUR.MAPAS = {
       { x: 23, y: 7,  tipo: "loja" },   // Loja (porta do 2. predio)
       { x: 8,  y: 14, tipo: "casa" },   // Casa do jogador (porta do 3. predio)
       { x: 23, y: 16, tipo: "casa2" },  // Casa de um residente (porta do 4. predio)
-      { x: 18, y: 10, tipo: "placa", texto: "Vila Corala - o primeiro passo de toda a jornada." }
+      { x: 18, y: 10, tipo: "placa", texto: "Vila Corala - o primeiro passo de toda a jornada." },
+      // Arvores de fruta doce (colheita com Z; ver tools/test_fruit.js)
+      { x: 2,  y: 18, tipo: "frutal" },
+      { x: 25, y: 18, tipo: "frutal" },
+      { x: 29, y: 17, tipo: "frutal" }
     ],
     // NPCs: dialogue simples; sprite proprio em npcs.png (campo "sprite").
     npcs: [
@@ -349,8 +363,8 @@ AUR.MAPAS = {
       "t....WWWDWWWW..pp...RRRRRRRR...t",
       "t.......ppppppppp...WuWWWWuW...t",
       "t..............pp...WWWDWWWW...t",
-      "t..............ppppppppp.......t",
-      "t..f...........pp...y..........t",
+      "t..............ppppppppp.....F.t",
+      "t.Ff...........pp...y....F.....t",
       "t..............pp........r.....t",
       "t,.............pp..............t",
       "tddddddddddddddppddddddddddddddt",
@@ -377,7 +391,11 @@ AUR.MAPAS = {
     interacoes: [
       // Placas: conta-se "tt" + 3 pontos -> a placa fica na coluna 5
       { x: 5, y: 5,  tipo: "placa", texto: "Estrada Verde - cuidado: monstros selvagens vivem na relva alta." },
-      { x: 5, y: 44, tipo: "placa", texto: "Saida para Vila Corala, a sul. Bom caminho!" }
+      { x: 5, y: 44, tipo: "placa", texto: "Saida para Vila Corala, a sul. Bom caminho!" },
+      // Arvores de fruta doce (colheita com Z)
+      { x: 3,  y: 17, tipo: "frutal" },
+      { x: 4,  y: 23, tipo: "frutal" },
+      { x: 17, y: 11, tipo: "frutal" }
     ],
     npcs: [
       { x: 14, y: 12, dir: "left", nome: "Guarda Pedro", sprite: "guarda_pedro",
@@ -399,19 +417,19 @@ AUR.MAPAS = {
       "tt.TTTT.pppp......tt",
       "tt......pppp......tt",
       "tt......pppp....rrtt",
-      "tt......pppp......tt",
+      "tt......pppp.....Ftt",
       "tt......pppp.TTTT.tt",
       "tt......pppp.TTTT.tt",
       "tt......pppp.TTTT.tt",
       "tt......pppp......tt",
       "wed.....pppp......tt",
-      "wed.....pppp......tt",
+      "wedF....pppp......tt",
       "wed..f..pppp......tt",
       "wed.....pppp.TTTT.tt",
       "wed.....pppp......tt",
       "wed..r..pppp......tt",
       "wed.....pppp......tt",
-      "wed.....pppp......tt",
+      "wed.F...pppp......tt",
       "wed.....pppp......tt",
       "wed.....pppp......tt",
       "wed.....pppp.TTTT.tt",

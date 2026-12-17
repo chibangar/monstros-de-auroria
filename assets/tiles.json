@@ -92,6 +92,16 @@
    "name": "water_edge",
    "index": 17,
    "solid": true
+  },
+  {
+   "name": "frutal",
+   "index": 18,
+   "solid": true
+  },
+  {
+   "name": "frutal_vazio",
+   "index": 19,
+   "solid": true
   }
  ]
 }

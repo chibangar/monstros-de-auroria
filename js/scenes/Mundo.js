@@ -48,6 +48,7 @@ class MundoScene extends Phaser.Scene {
     const janelas = [];
     const solido = [];
     const erva = [];
+    this.frutaisSprites = {}; // sprites das arvores de fruta (chave "mapa:x,y")
     for (let y = 0; y < altura; y++) {
       solido[y] = [];
       erva[y] = [];
@@ -55,10 +56,14 @@ class MundoScene extends Phaser.Scene {
         const nome = CAR[linhas[y][x]] || "grass_a";
         solido[y][x] = !!solidosPorNome[nome];
         erva[y][x] = (nome === "tallgrass"); // relva alta: encontros selvagens
-        const idx = (porNome[nome] !== undefined) ? porNome[nome] : 0;
+        // Arvores de fruta: desenham-se vazias se foram colhidas recentemente
+        let nomeDraw = nome;
+        if (nome === "frutal" && !this._frutoPronto(x, y)) nomeDraw = "frutal_vazio";
+        const idx = (porNome[nomeDraw] !== undefined) ? porNome[nomeDraw] : 0;
         const sp = this.add.sprite(x * 16, y * 16, "tiles", "tile_" + idx);
         sp.setOrigin(0, 0);
         sp.setDepth(0);
+        if (nome === "frutal") this.frutaisSprites[this.chaveMapa + ":" + x + "," + y] = sp;
         if (nome === "water_0") aguaSprites.push(sp);
         if (nome === "window") janelas.push({ x: x, y: y });
       }
@@ -336,6 +341,9 @@ class MundoScene extends Phaser.Scene {
         case "placa":
           this._falar([{ texto: it.texto || "..." }], null);
           break;
+        case "frutal":
+          this._colherFruta(it.x, it.y);
+          break;
       }
       return;
     }
@@ -469,7 +477,49 @@ class MundoScene extends Phaser.Scene {
   }
 
   atualizarHUD() {
-    this.hud.setText(this.mapaDef.nome + "   " + AUR.Estado.moedas + " moedas");
+    const frutas = (AUR.Estado.mochila && AUR.Estado.mochila.frutas) || 0;
+    this.hud.setText(this.mapaDef.nome + "   " + AUR.Estado.moedas + " moedas   Frutas: " + frutas);
+  }
+
+  // -------------------------------------------------------------------
+  // Frutas (colheita): interacao "frutal" — Z colhe a fruta doce da
+  // arvore; ela fica vazia e rebenta de novo ao fim de FRUTA_REGEN_MS
+  // (horario de cada colheita guardado em Estado.flags.frutais).
+  // -------------------------------------------------------------------
+  chaveFrutal(x, y) {
+    return this.chaveMapa + ":" + x + "," + y;
+  }
+
+  _frutoPronto(x, y) {
+    const ts = (AUR.Estado.flags.frutais || {})[this.chaveFrutal(x, y)];
+    return !ts || (Date.now() - ts) >= AUR.FRUTA_REGEN_MS;
+  }
+
+  _colherFruta(x, y) {
+    const chave = this.chaveFrutal(x, y);
+    const agora = Date.now();
+    const ts = (AUR.Estado.flags.frutais || {})[chave];
+    if (ts && (agora - ts) < AUR.FRUTA_REGEN_MS) {
+      const faltam = Math.ceil((AUR.FRUTA_REGEN_MS - (agora - ts)) / 1000);
+      AUR.Audio.sfx("cancel");
+      this._toast("A arvore ainda nao esta madura... volta em " + faltam + "s");
+      return;
+    }
+    AUR.Estado.flags.frutais = AUR.Estado.flags.frutais || {};
+    AUR.Estado.flags.frutais[chave] = agora;
+    AUR.Estado.mochila.frutas = (AUR.Estado.mochila.frutas || 0) + 1;
+    AUR.guardar();
+    AUR.Audio.sfx("select");
+    // A arvore fica visualmente vazia, com um "pop" ao colher
+    const sp = this.frutaisSprites[chave];
+    if (sp) {
+      const porNome = AUR.indicesPorNome(this.cache.json.get("tilesjson"));
+      const iv = porNome["frutal_vazio"];
+      if (iv !== undefined) sp.setFrame("tile_" + iv);
+      this.tweens.add({ targets: sp, scale: { from: 1.25, to: 1 }, duration: 220, ease: "Back.out" });
+    }
+    this._toast("Apanhaste 1 " + AUR.FRUTA_NOME + "! (" + AUR.Estado.mochila.frutas + " na mochila)");
+    this.atualizarHUD();
   }
 
   // -------------------------------------------------------------------

@@ -113,6 +113,35 @@ def tile_tree():
         px[y][7] = PAL["trunk"]; px[y][8] = PAL["trunk_dark"]
     return to_img(px)
 
+def _frutal_px():
+    # Base partilhada das arvores de fruta: relva + copa + tronco
+    # (mesma forma de tile_tree, sem frutos).
+    px = [[PAL["grass_mid"]] * T for _ in range(T)]
+    cx, cy, r = 7.5, 6.0, 6.2
+    for y in range(T):
+        for x in range(T):
+            d = math.hypot(x - cx, (y - cy) * 1.15)
+            if d < r:
+                c = PAL["tree_mid"]
+                if d > r - 1.6: c = PAL["tree_dark"]
+                elif math.hypot(x - cx + 2, (y - cy + 2) * 1.2) < r - 2.5: c = PAL["tree_light"]
+                px[y][x] = c
+    for y in range(10, T):
+        px[y][7] = PAL["trunk"]; px[y][8] = PAL["trunk_dark"]
+    return px
+
+def tile_fruta():
+    # Arvore de fruta doce da Auroria: copa normal + frutos laranja (2x2)
+    px = _frutal_px()
+    for (fx, fy) in [(3, 5), (10, 4), (6, 8)]:
+        put(px, fx, fy, hx("f08c28")); put(px, fx + 1, fy, hx("ffb050"))
+        put(px, fx, fy + 1, hx("d87020")); put(px, fx + 1, fy + 1, hx("f08c28"))
+    return to_img(px)
+
+def tile_fruta_vazia():
+    # Mesma arvore depois da colheita (sem frutos) — rebentam com o tempo
+    return to_img(_frutal_px())
+
 def tile_rock():
     px = [[PAL["grass_mid"]] * T for _ in range(T)]
     for y in range(T):
@@ -526,12 +555,13 @@ def main():
         ("wall", tile_wall()), ("roof", tile_roof()),
         ("door", tile_door()), ("window", tile_window()),
         ("sand", tile_sand(44)), ("water_edge", tile_water(0)),
+        ("frutal", tile_fruta()), ("frutal_vazio", tile_fruta_vazia()),
     ]
     cols = 8
     rows = math.ceil(len(tiles) / cols)
     sheet = Image.new("RGBA", (cols * T, rows * T), (0, 0, 0, 0))
     meta = {"tile": T, "cols": cols, "rows": rows, "names": []}
-    solid = {"tree": 1, "rock": 1, "wall": 1, "roof": 1, "door": 1, "window": 1, "fence": 1, "sign": 1, "water_0": 1, "water_1": 1, "water_edge": 1}
+    solid = {"tree": 1, "rock": 1, "wall": 1, "roof": 1, "door": 1, "window": 1, "fence": 1, "sign": 1, "water_0": 1, "water_1": 1, "water_edge": 1, "frutal": 1, "frutal_vazio": 1}
     for i, (name, img) in enumerate(tiles):
         sheet.paste(img, ((i % cols) * T, (i // cols) * T))
         meta["names"].append({"name": name, "index": i, "solid": bool(solid.get(name, 0))})
