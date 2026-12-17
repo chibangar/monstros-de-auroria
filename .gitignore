@@ -12,3 +12,6 @@ tools/pt3_*.png
 tools/pt4_*.png
 tools/frutas_*.png
 tools/zoom_*.png
+desktop/node_modules/
+desktop/game/
+dist-exe/
